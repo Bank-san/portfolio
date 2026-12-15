@@ -1,0 +1,79 @@
+---
+import { KIND_LABEL, type Work } from '../lib/works';
+import { withBase } from '../lib/url';
+
+interface Props {
+  work: Work;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { work, headingLevel = 'h2' } = Astro.props;
+const { data } = work;
+const Heading = headingLevel;
+---
+
+<article class="card work-card">
+  <p class="work-meta"><span class="badge">{KIND_LABEL[data.kind]}</span></p>
+  <Heading class="work-title">
+    <a href={withBase(`/works/${work.id}/`)}>{data.title}</a>
+  </Heading>
+  <p class="work-summary">{data.summary}</p>
+  {data.notice && <p class="work-notice">{data.notice}</p>}
+  <ul class="tag-list" aria-label="使用技術">
+    {
+      data.tech.map((t) => (
+        <li>
+          <span class="tag">{t}</span>
+        </li>
+      ))
+    }
+  </ul>
+  {
+    data.demo && (
+      <p class="work-links">
+        <a href={withBase(data.demo)}>デモを操作する →</a>
+      </p>
+    )
+  }
+</article>
+
+<style>
+  .work-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .work-card > * {
+    margin: 0;
+  }
+
+  .work-title {
+    font-size: 1.15rem;
+  }
+
+  .work-title a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .work-title a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .work-summary {
+    color: var(--text-muted);
+  }
+
+  .work-notice {
+    font-size: 0.85rem;
+    border-left: 3px solid var(--info);
+    padding-left: 0.6rem;
+  }
+
+  .work-links {
+    margin-top: auto;
+    font-weight: 600;
+  }
+</style>

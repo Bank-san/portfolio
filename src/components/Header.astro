@@ -1,0 +1,126 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { NAV, SITE } from '../site';
+import { stripBase, withBase } from '../lib/url';
+
+const current = stripBase(Astro.url.pathname);
+const isCurrent = (href: string) => {
+  const target = stripBase(withBase(href));
+  return target === '/' ? current === '/' : current === target || current.startsWith(`${target}/`);
+};
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={withBase('/')}>
+      <span class="brand-mark" aria-hidden="true">B</span>
+      <span>{SITE.name}</span>
+      <span class="brand-sub">Portfolio</span>
+    </a>
+    <ThemeToggle />
+  </div>
+  <nav class="container site-nav" aria-label="メインメニュー">
+    <ul>
+      {
+        NAV.map((item) => (
+          <li>
+            <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.9rem;
+    padding-bottom: 0.4rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: var(--font-mono);
+  }
+
+  .brand-sub {
+    font-weight: 400;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .site-nav ul {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .site-nav li {
+    margin: 0;
+    flex: none;
+  }
+
+  .site-nav a {
+    display: block;
+    padding: 0.45rem 0.7rem;
+    border-radius: 6px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.925rem;
+    white-space: nowrap;
+  }
+
+  .site-nav a:hover {
+    color: var(--text);
+    background: var(--bg-subtle);
+  }
+
+  .site-nav a[aria-current='page'] {
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    font-weight: 700;
+  }
+
+  @media (max-width: 40rem) {
+    .site-nav ul {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+
+    .site-nav a {
+      padding: 0.35rem 0.55rem;
+      font-size: 0.875rem;
+    }
+  }
+</style>
