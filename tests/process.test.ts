@@ -202,3 +202,11 @@ describe('入力形式のゆれ・異常', () => {
     ]);
   });
 });
+
+describe('整形不要な行', () => {
+  it('すでに整った行は整形の記録が空になる', () => {
+    const result = run(sample);
+    expect(row(result, 12).changes).toEqual([]);
+    expect(result.counts.changedRows).toBe(result.counts.total - 1);
+  });
+});
