@@ -1,4 +1,5 @@
 ---
+import PageHead from '../components/PageHead.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PlaceholderNote from '../components/PlaceholderNote.astro';
 import { SITE } from '../site';
@@ -15,10 +16,11 @@ const used = [
 ---
 
 <BaseLayout title="スキル・技術" description="Bank のスキルと使用技術です。">
-  <h1>スキル・技術</h1>
-  <p class="lead">
-    確認できる根拠があるものから順に掲載しています。下の表はこのサイトとデモで実際に使っている技術で、<a href={SITE.repository}>ソースコード</a>で確認できます。
-  </p>
+  <PageHead label="skills" title="スキル・技術">
+    <p class="lead">
+      確認できる根拠があるものから順に掲載しています。下の表はこのサイトとデモで実際に使っている技術で、<a href={SITE.repository}>ソースコード</a>で確認できます。
+    </p>
+  </PageHead>
 
   <h2>このサイトとデモで使っている技術</h2>
   <div class="table-wrap">

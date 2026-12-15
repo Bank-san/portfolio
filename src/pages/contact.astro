@@ -1,11 +1,13 @@
 ---
+import PageHead from '../components/PageHead.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PlaceholderNote from '../components/PlaceholderNote.astro';
 import { SITE } from '../site';
 ---
 
 <BaseLayout title="GitHub・連絡先" description="GitHub と連絡先です。">
-  <h1>GitHub・連絡先</h1>
+  <PageHead label="contact" title="GitHub・連絡先">
+  </PageHead>
 
   <h2>GitHub</h2>
   <dl class="definition-list">

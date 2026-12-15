@@ -1,4 +1,5 @@
 ---
+import PageHead from '../../components/PageHead.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { withBase } from '../../lib/url';
 
@@ -13,10 +14,11 @@ const demos = [
 ---
 
 <BaseLayout title="操作できるデモ" description="ブラウザで操作できるデモの一覧です。">
-  <h1>操作できるデモ</h1>
-  <p class="lead">
-    ブラウザの中だけで動くデモです。サーバーへのデータ送信は行いません。サンプルデータはすべて架空のものです。
-  </p>
+  <PageHead label="demos" title="操作できるデモ">
+    <p class="lead">
+      ブラウザの中だけで動くデモです。サーバーへのデータ送信は行いません。サンプルデータはすべて架空のものです。
+    </p>
+  </PageHead>
   <ul class="grid demo-list">
     {
       demos.map((d) => (

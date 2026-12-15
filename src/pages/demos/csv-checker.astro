@@ -1,4 +1,5 @@
 ---
+import PageHead from '../../components/PageHead.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { withBase } from '../../lib/url';
 import { COURSES, FIELDS, MAX_PEOPLE } from '../../lib/applications/schema';
@@ -12,10 +13,11 @@ import { COURSES, FIELDS, MAX_PEOPLE } from '../../lib/applications/schema';
     <a href={withBase('/demos/')}>デモ</a> / <span aria-current="page">申込CSV 整形・重複チェック</span>
   </nav>
 
-  <h1>申込CSV 整形・重複チェック</h1>
-  <p class="lead">
-    講座の申込データ（CSV）を読み込み、表記をそろえ、入力ミスと重複申込を見つけて集計します。結果は理由つきで表示され、整形済みのデータを CSV で書き出せます。
-  </p>
+  <PageHead label="demo / csv-checker" title="申込CSV 整形・重複チェック">
+    <p class="lead">
+      講座の申込データ（CSV）を読み込み、表記をそろえ、入力ミスと重複申込を見つけて集計します。結果は理由つきで表示され、整形済みのデータを CSV で書き出せます。
+    </p>
+  </PageHead>
 
   <div class="notice">
     <p>

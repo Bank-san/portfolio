@@ -1,4 +1,5 @@
 ---
+import PageHead from '../components/PageHead.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProfileList from '../components/ProfileList.astro';
 import { CAPABILITIES } from '../data/profile';
@@ -6,10 +7,11 @@ import { withBase } from '../lib/url';
 ---
 
 <BaseLayout title="できること" description="作れるものと、その根拠になる作品です。">
-  <h1>できること</h1>
-  <p class="lead">
-    掲載している作品で示せるものだけを書いています。各項目の下のリンクが根拠になる作品です。使っている技術の一覧は<a href={withBase('/works/')}>制作実績</a>の最後にあります。
-  </p>
+  <PageHead label="capabilities" title="できること">
+    <p class="lead">
+      掲載している作品で示せるものだけを書いています。各項目の下のリンクが根拠になる作品です。使っている技術の一覧は<a href={withBase('/works/')}>制作実績</a>の最後にあります。
+    </p>
+  </PageHead>
 
   <ProfileList items={CAPABILITIES} headingLevel="h2" linkLabel="根拠" />
 </BaseLayout>
