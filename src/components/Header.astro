@@ -13,7 +13,7 @@ const isCurrent = (href: string) => {
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href={withBase('/')}>
-      <span class="brand-mark" aria-hidden="true">B</span>
+      <span class="brand-mark" aria-hidden="true">&gt;_</span>
       <span>{SITE.name}</span>
       <span class="brand-sub">Portfolio</span>
     </a>
@@ -68,9 +68,11 @@ const isCurrent = (href: string) => {
     background: var(--accent);
     color: var(--bg);
     font-family: var(--font-mono);
+    font-size: 0.85rem;
   }
 
   .brand-sub {
+    font-family: var(--font-mono);
     font-weight: 400;
     font-size: 0.85rem;
     color: var(--text-muted);

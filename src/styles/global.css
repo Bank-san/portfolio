@@ -169,8 +169,11 @@ img {
   padding: 0 1.25rem;
 }
 
-main {
-  padding: 2.5rem 0 4rem;
+/* main には .container も付くため、左右の余白を消さないよう上下だけ指定する */
+main,
+main.container {
+  padding-top: 2rem;
+  padding-bottom: 4rem;
 }
 
 .lead {
@@ -254,10 +257,11 @@ main {
 
 .tag {
   display: inline-block;
-  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   line-height: 1.6;
-  padding: 0.05rem 0.55rem;
-  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+  border-radius: 4px;
   border: 1px solid var(--border);
   background: var(--bg-subtle);
   color: var(--text-muted);
@@ -384,4 +388,119 @@ th.num {
   .definition-list dd {
     margin-bottom: 0.6rem;
   }
+}
+
+/* ===== 技術者向けの見た目（等幅の見出し記号、種類ラベル、ターミナル風ブロック） ===== */
+main h2::before {
+  content: '## ';
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--accent);
+}
+
+main h2.no-mark::before {
+  content: none;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* 実績の種類。色と記号の両方で区別する（色だけに頼らない） */
+.kind {
+  --kind-color: var(--accent);
+  --kind-soft: var(--accent-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.6;
+  padding: 0.05rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid var(--kind-color);
+  background: var(--kind-soft);
+  color: var(--kind-color);
+  white-space: nowrap;
+}
+
+.kind-code {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.kind--personal {
+  --kind-color: var(--accent-strong);
+  --kind-soft: var(--accent-soft);
+}
+
+.kind--independent-demo {
+  --kind-color: var(--info);
+  --kind-soft: var(--info-soft);
+}
+
+.kind--work {
+  --kind-color: var(--warn);
+  --kind-soft: var(--warn-soft);
+}
+
+.status {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  padding: 0.05rem 0.45rem;
+  border-radius: 4px;
+  border: 1px dashed var(--border);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* ターミナル風の枠。装飾だけでなく、中身は読めるテキストとして置く */
+.terminal {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  overflow: hidden;
+}
+
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.terminal-bar::before {
+  content: '';
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--border);
+  box-shadow:
+    1rem 0 0 var(--border),
+    2rem 0 0 var(--border);
+  margin-right: 2.4rem;
+}
+
+.terminal-body {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+}
+
+.terminal-body .prompt {
+  color: var(--accent);
+  user-select: none;
+}
+
+.terminal-body .comment {
+  color: var(--text-muted);
 }

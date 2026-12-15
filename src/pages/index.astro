@@ -2,42 +2,72 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import WorkCard from '../components/WorkCard.astro';
 import PlaceholderNote from '../components/PlaceholderNote.astro';
-import { getPublishedWorks } from '../lib/works';
+import { countTech, getPublishedWorks, hasDetailPage, KIND_INFO } from '../lib/works';
 import { withBase } from '../lib/url';
 import { SITE } from '../site';
 
-const works = (await getPublishedWorks()).slice(0, 3);
+const works = await getPublishedWorks();
+// トップでは中身を説明できる作品（詳細ページがあるもの）をカードで出す
+const featured = works.filter(hasDetailPage);
+const stack = countTech(works)
+  .slice(0, 10)
+  .map((t) => t.name);
 
 const sections = [
-  { href: '/works/', title: '制作実績', text: '作ったものの目的・機能・技術・確認方法をまとめています。' },
-  { href: '/demos/', title: '操作できるデモ', text: 'ブラウザで実際に動かせるデモです。サンプルデータで試せます。' },
-  { href: '/skills/', title: 'スキル・技術', text: 'このサイトとデモで使っている技術を紹介します。' },
-  { href: '/ai-development/', title: 'AI駆動開発', text: 'AI コーディングエージェントを使った開発の進め方です。' },
-  { href: '/capabilities/', title: 'できること', text: 'デモで示している領域と、作れるものの例です。' },
-  { href: '/contact/', title: 'GitHub・連絡先', text: 'ソースコードの公開先と連絡先です。' },
+  { href: '/works/', title: '制作実績', text: '作品ごとの目的・機能・技術的な難所・AI の使い方' },
+  { href: '/demos/', title: '操作できるデモ', text: 'ブラウザで動かせるデモ（架空データ）' },
+  { href: '/skills/', title: 'スキル・技術', text: 'このサイトとデモで使っている技術' },
+  { href: '/ai-development/', title: 'AI駆動開発', text: 'AI コーディングエージェントとの開発の進め方' },
+  { href: '/capabilities/', title: 'できること', text: 'デモで示している領域と作れるものの例' },
+  { href: '/contact/', title: 'GitHub・連絡先', text: 'ソースコードの公開先と連絡先' },
 ];
 ---
 
 <BaseLayout>
   <section class="hero">
-    <p class="eyebrow">Portfolio</p>
-    <h1>{SITE.name} のポートフォリオ</h1>
-    <p class="lead">
-      データ整理や手作業の効率化に役立つツールを中心に、制作実績と操作できるデモをまとめています。それぞれの作品で「何を解決するか」「どう動くか」「どう確かめたか」を説明しています。
-    </p>
-    <p class="hero-actions">
-      <a class="button button--primary" href={withBase('/works/')}>制作実績を見る</a>
-      <a class="button" href={withBase('/demos/csv-checker/')}>デモを試す</a>
-    </p>
+    <div class="hero-text">
+      <p class="eyebrow mono">~/bank $ cat README.md</p>
+      <h1>解析・自動化・AI 駆動開発の制作実績</h1>
+      <p class="lead">
+        ブラウザ拡張、バイナリ解析のツール群、ローカル LLM の検証環境、CAD のプログラム生成など、分野をまたいで作ったものを掲載しています。作品ごとに、何のためか・どう動くか・どこが難しかったか・AI エージェントとどう分担したかを書いています。
+      </p>
+      <p class="hero-actions">
+        <a class="button button--primary" href={withBase('/works/')}>制作実績を見る</a>
+        <a class="button" href={withBase('/demos/csv-checker/')}>デモを試す</a>
+      </p>
+    </div>
+
+    <div class="terminal hero-terminal" aria-label="作品の一覧（ターミナル風の表示）" role="region">
+      <div class="terminal-bar">{SITE.name.toLowerCase()}@portfolio: ~/works</div>
+      <div class="terminal-body">
+        <p class="line"><span class="prompt">$ </span>ls works/ --group-by=kind</p>
+        <ul class="ls">
+          {
+            works.map((w) => (
+              <li>
+                <span class={`ls-kind ls-kind--${w.data.kind}`}>[{KIND_INFO[w.data.kind].code}]</span>
+                {hasDetailPage(w) ? (
+                  <a href={withBase(`/works/${w.id}/`)}>{w.data.title}</a>
+                ) : (
+                  <span>{w.data.title}</span>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="line"><span class="prompt">$ </span>cat stack.txt</p>
+        <p class="line stack">{stack.join(' · ')}</p>
+      </div>
+    </div>
   </section>
 
   <section aria-labelledby="works-heading">
     <div class="section-header">
       <h2 id="works-heading">制作実績</h2>
-      <a href={withBase('/works/')}>すべて見る →</a>
+      <a href={withBase('/works/')}>区分ごとの一覧 →</a>
     </div>
     <div class="grid">
-      {works.map((work) => <WorkCard work={work} headingLevel="h3" />)}
+      {featured.map((work) => <WorkCard work={work} headingLevel="h3" />)}
     </div>
   </section>
 
@@ -54,14 +84,15 @@ const sections = [
 
   <section aria-labelledby="sections-heading">
     <h2 id="sections-heading">このサイトの内容</h2>
-    <ul class="grid section-list">
+    <ul class="site-map">
       {
         sections.map((s) => (
-          <li class="card">
-            <h3>
-              <a href={withBase(s.href)}>{s.title}</a>
-            </h3>
-            <p class="muted small">{s.text}</p>
+          <li>
+            <a href={withBase(s.href)} class="mono">
+              {s.href}
+            </a>
+            <span>{s.title}</span>
+            <span class="muted small">{s.text}</span>
           </li>
         ))
       }
@@ -71,15 +102,23 @@ const sections = [
 
 <style>
   .hero {
-    padding: 1.5rem 0 0.5rem;
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    padding: 1rem 0 0.5rem;
+  }
+
+  @media (max-width: 52rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .eyebrow {
-    font-family: var(--font-mono);
     font-size: 0.85rem;
     color: var(--accent);
     margin-bottom: 0.25rem;
-    letter-spacing: 0.05em;
   }
 
   .hero-actions {
@@ -89,21 +128,73 @@ const sections = [
     margin-top: 1.5rem;
   }
 
-  .section-list {
+  .hero-terminal .line {
+    margin: 0;
+    white-space: pre-wrap;
+  }
+
+  .ls {
+    list-style: none;
+    padding: 0.25rem 0 0.75rem;
+    margin: 0;
+  }
+
+  .ls li {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 0.5rem;
+  }
+
+  .ls a {
+    color: var(--text);
+    text-decoration-color: var(--border);
+  }
+
+  .ls a:hover {
+    color: var(--accent);
+  }
+
+  .ls-kind {
+    color: var(--accent);
+  }
+
+  .ls-kind--independent-demo {
+    color: var(--info);
+  }
+
+  .ls-kind--work {
+    color: var(--warn);
+  }
+
+  .stack {
+    color: var(--text-muted);
+  }
+
+  .site-map {
     list-style: none;
     padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
   }
 
-  .section-list li {
+  .site-map li {
     margin: 0;
+    display: grid;
+    grid-template-columns: 11rem 9rem 1fr;
+    gap: 0.25rem 1rem;
+    padding: 0.55rem 1rem;
+    align-items: baseline;
   }
 
-  .section-list h3 {
-    margin: 0 0 0.25rem;
-    font-size: 1.05rem;
+  .site-map li + li {
+    border-top: 1px solid var(--border);
   }
 
-  .section-list p {
-    margin: 0;
+  @media (max-width: 40rem) {
+    .site-map li {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
   }
 </style>

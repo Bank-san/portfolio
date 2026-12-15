@@ -3,7 +3,7 @@ export const SITE = {
   name: 'Bank',
   title: 'Bank ポートフォリオ',
   description:
-    'Bank の制作実績と操作できるデモをまとめたポートフォリオです。CSV などのデータ整理を中心に、作ったものと作り方を紹介しています。',
+    'Bank の制作実績をまとめたポートフォリオです。ブラウザ拡張、バイナリ解析のツール群、ローカル LLM の検証、CAD のプログラム生成など、作ったものを仕組み・技術的な難所・AI の使い方とあわせて紹介しています。',
   githubUser: 'https://github.com/Bank-san',
   repository: 'https://github.com/Bank-san/portfolio',
 } as const;
