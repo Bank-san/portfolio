@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PlaceholderNote from '../components/PlaceholderNote.astro';
+import { SITE } from '../site';
+
+// このサイトのソースコードで実際に使っていることを確認できる技術だけを載せる
+const used = [
+  { name: 'TypeScript', where: 'CSV の読み書き、整形・重複照合・集計のロジック、デモ画面の処理' },
+  { name: 'Astro', where: 'サイト全体の静的生成、制作実績を Markdown で管理する仕組み（コンテンツコレクション）' },
+  { name: 'HTML / CSS', where: 'レスポンシブ対応のレイアウト、ライト/ダークの表示切り替え、キーボード操作への配慮' },
+  { name: 'Vitest', where: 'CSV 処理ロジックの単体テスト' },
+  { name: 'GitHub Actions', where: 'プルリクエストごとのテスト・型チェック・ビルド、GitHub Pages への自動公開' },
+  { name: 'Git / GitHub', where: 'ブランチとプルリクエストによる変更管理とレビュー' },
+];
+---
+
+<BaseLayout title="スキル・技術" description="Bank のスキルと使用技術です。">
+  <h1>スキル・技術</h1>
+  <p class="lead">
+    確認できる根拠があるものから順に掲載しています。下の表はこのサイトとデモで実際に使っている技術で、
+    <a href={SITE.repository}>ソースコード</a>で確認できます。
+  </p>
+
+  <h2>このサイトとデモで使っている技術</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>技術</th><th>使っている箇所</th></tr>
+      </thead>
+      <tbody>
+        {
+          used.map((u) => (
+            <tr>
+              <td><strong>{u.name}</strong></td>
+              <td>{u.where}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h2>その他のスキル・経験</h2>
+  <PlaceholderNote text="準備中です。内容と根拠を確認してから掲載します。" />
+</BaseLayout>

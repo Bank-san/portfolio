@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PlaceholderNote from '../components/PlaceholderNote.astro';
+import { SITE } from '../site';
+---
+
+<BaseLayout title="GitHub・連絡先" description="GitHub と連絡先です。">
+  <h1>GitHub・連絡先</h1>
+
+  <h2>GitHub</h2>
+  <dl class="definition-list">
+    <dt>アカウント</dt>
+    <dd><a href={SITE.githubUser}>{SITE.githubUser.replace('https://', '')}</a></dd>
+    <dt>このサイト</dt>
+    <dd><a href={SITE.repository}>{SITE.repository.replace('https://', '')}</a></dd>
+  </dl>
+  <p class="muted small">
+    デモのソースコード・テスト・変更履歴（プルリクエスト）はリポジトリで公開しています。
+  </p>
+
+  <h2>連絡先</h2>
+  <PlaceholderNote text="準備中です。" />
+</BaseLayout>

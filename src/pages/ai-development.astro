@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PlaceholderNote from '../components/PlaceholderNote.astro';
+import { SITE } from '../site';
+
+const steps = [
+  { title: '要件を文章にする', body: '作るものの目的、入力と出力、判定ルール、やらないことを先に書き出します。' },
+  { title: '作業を小さく分ける', body: '「CSV の読み取り」「整形ルール」「重複照合」「画面」のように、確認しやすい単位に分けます。' },
+  { title: 'AI が実装とテストを書く', body: 'AI コーディングエージェントに、実装と単体テストの作成をまとめて任せます。' },
+  { title: '自動で検証する', body: 'GitHub Actions で単体テスト・型チェック・ビルドを毎回実行し、失敗したら直します。' },
+  { title: 'プルリクエストで確認する', body: '差分・テスト結果・画面のスクリーンショットを見て、意図どおりかを人が確認します。' },
+  { title: '人が判断して取り込む', body: '公開してよい内容か、ルールが妥当かを判断してから main ブランチに取り込みます。' },
+];
+
+const humanChecks = [
+  '何を作るか・何を作らないか（範囲の決定）',
+  '判定ルールや表示内容が利用者にとって妥当か',
+  '個人情報・権利上問題のあるものが含まれていないか',
+  '公開してよいかどうかの最終判断',
+];
+---
+
+<BaseLayout title="AI駆動開発" description="AI コーディングエージェントを使った開発の進め方です。">
+  <h1>AI駆動開発</h1>
+  <p class="lead">
+    このサイトとデモは、AI コーディングエージェントに実装を任せ、人が要件の決定・確認・取り込みの判断を行う流れで作っています。
+    進め方の記録は <a href={SITE.repository}>GitHub のリポジトリ</a>（コミット履歴・プルリクエスト）で確認できます。
+  </p>
+
+  <h2>進め方</h2>
+  <ol class="steps">
+    {
+      steps.map((s) => (
+        <li class="card">
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <h2>人が判断していること</h2>
+  <ul>
+    {humanChecks.map((c) => <li>{c}</li>)}
+  </ul>
+
+  <h2>使っているツール</h2>
+  <p>このサイトの制作では Claude Code を使っています（コミットに共同作成者として記録されています）。</p>
+  <PlaceholderNote text="ほかのツールの使い方や、複数のエージェントで並行して開発する方法の説明は準備中です。" />
+</BaseLayout>
+
+<style>
+  .steps {
+    list-style: none;
+    padding: 0;
+    counter-reset: step;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .steps li {
+    margin: 0;
+    counter-increment: step;
+    position: relative;
+    padding-left: 3.5rem;
+  }
+
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 1.1rem;
+    top: 1.2rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .steps h3 {
+    margin: 0 0 0.25rem;
+  }
+
+  .steps p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+</style>

@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WorkCard from '../components/WorkCard.astro';
+import PlaceholderNote from '../components/PlaceholderNote.astro';
+import { getPublishedWorks } from '../lib/works';
+import { withBase } from '../lib/url';
+import { SITE } from '../site';
+
+const works = (await getPublishedWorks()).slice(0, 3);
+
+const sections = [
+  { href: '/works/', title: '制作実績', text: '作ったものの目的・機能・技術・確認方法をまとめています。' },
+  { href: '/demos/', title: '操作できるデモ', text: 'ブラウザで実際に動かせるデモです。サンプルデータで試せます。' },
+  { href: '/skills/', title: 'スキル・技術', text: 'このサイトとデモで使っている技術を紹介します。' },
+  { href: '/ai-development/', title: 'AI駆動開発', text: 'AI コーディングエージェントを使った開発の進め方です。' },
+  { href: '/capabilities/', title: 'できること', text: 'デモで示している領域と、作れるものの例です。' },
+  { href: '/contact/', title: 'GitHub・連絡先', text: 'ソースコードの公開先と連絡先です。' },
+];
+---
+
+<BaseLayout>
+  <section class="hero">
+    <p class="eyebrow">Portfolio</p>
+    <h1>{SITE.name} のポートフォリオ</h1>
+    <p class="lead">
+      データ整理や手作業の効率化に役立つツールを中心に、制作実績と操作できるデモをまとめています。
+      それぞれの作品で「何を解決するか」「どう動くか」「どう確かめたか」を説明しています。
+    </p>
+    <p class="hero-actions">
+      <a class="button button--primary" href={withBase('/works/')}>制作実績を見る</a>
+      <a class="button" href={withBase('/demos/csv-checker/')}>デモを試す</a>
+    </p>
+  </section>
+
+  <section aria-labelledby="works-heading">
+    <div class="section-header">
+      <h2 id="works-heading">制作実績</h2>
+      <a href={withBase('/works/')}>すべて見る →</a>
+    </div>
+    <div class="grid">
+      {works.map((work) => <WorkCard work={work} headingLevel="h3" />)}
+    </div>
+  </section>
+
+  <section aria-labelledby="about-heading">
+    <h2 id="about-heading">自己紹介</h2>
+    <dl class="definition-list">
+      <dt>名前</dt>
+      <dd>{SITE.name}</dd>
+      <dt>紹介</dt>
+      <dd>準備中</dd>
+    </dl>
+    <PlaceholderNote text="自己紹介文は準備中です。" />
+  </section>
+
+  <section aria-labelledby="sections-heading">
+    <h2 id="sections-heading">このサイトの内容</h2>
+    <ul class="grid section-list">
+      {
+        sections.map((s) => (
+          <li class="card">
+            <h3>
+              <a href={withBase(s.href)}>{s.title}</a>
+            </h3>
+            <p class="muted small">{s.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding: 1.5rem 0 0.5rem;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+    letter-spacing: 0.05em;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .section-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .section-list li {
+    margin: 0;
+  }
+
+  .section-list h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.05rem;
+  }
+
+  .section-list p {
+    margin: 0;
+  }
+</style>
