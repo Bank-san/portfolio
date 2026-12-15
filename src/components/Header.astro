@@ -12,80 +12,95 @@ const isCurrent = (href: string) => {
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href={withBase('/')}>
+    <a class="brand" href={withBase('/')} aria-label={`${SITE.name} ポートフォリオ トップへ`}>
       <span class="brand-mark" aria-hidden="true">&gt;_</span>
-      <span>{SITE.name}</span>
-      <span class="brand-sub">Portfolio</span>
+      <span class="brand-name">{SITE.name}</span>
+      <span class="brand-sub" aria-hidden="true">/ portfolio</span>
     </a>
-    <ThemeToggle />
+    <nav class="site-nav" aria-label="メインメニュー">
+      <ul>
+        {
+          NAV.map((item) => (
+            <li>
+              <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="header-tools">
+      <ThemeToggle />
+    </div>
   </div>
-  <nav class="container site-nav" aria-label="メインメニュー">
-    <ul>
-      {
-        NAV.map((item) => (
-          <li>
-            <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-              {item.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
 </header>
 
 <style>
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     border-bottom: 1px solid var(--border);
-    background: var(--bg);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
   }
 
   .header-inner {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-top: 0.9rem;
-    padding-bottom: 0.4rem;
+    gap: 1.5rem;
+    min-height: var(--header-h);
   }
 
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    font-weight: 700;
-    font-size: 1.1rem;
+    gap: 0.55rem;
     color: var(--text);
     text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .brand:hover {
+    color: var(--text);
   }
 
   .brand-mark {
     display: inline-grid;
     place-items: center;
-    width: 1.9rem;
-    height: 1.9rem;
-    border-radius: 6px;
-    background: var(--accent);
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 5px;
+    background: var(--text);
     color: var(--bg);
     font-family: var(--font-mono);
-    font-size: 0.85rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-name {
+    font-weight: 700;
+    font-size: 1.02rem;
+    letter-spacing: 0.01em;
   }
 
   .brand-sub {
     font-family: var(--font-mono);
-    font-weight: 400;
-    font-size: 0.85rem;
-    color: var(--text-muted);
+    font-size: 0.78rem;
+    color: var(--text-faint);
   }
 
   .site-nav ul {
     display: flex;
-    gap: 0.25rem;
+    justify-content: flex-end;
+    gap: 0.15rem;
     list-style: none;
     margin: 0;
-    padding: 0 0 0.25rem;
-    overflow-x: auto;
-    scrollbar-width: thin;
+    padding: 0;
   }
 
   .site-nav li {
@@ -94,13 +109,17 @@ const isCurrent = (href: string) => {
   }
 
   .site-nav a {
+    position: relative;
     display: block;
-    padding: 0.45rem 0.7rem;
-    border-radius: 6px;
+    padding: 0.4rem 0.6rem;
+    border-radius: 4px;
     color: var(--text-muted);
     text-decoration: none;
-    font-size: 0.925rem;
+    font-size: 0.875rem;
     white-space: nowrap;
+    transition:
+      color 0.12s ease,
+      background-color 0.12s ease;
   }
 
   .site-nav a:hover {
@@ -109,20 +128,71 @@ const isCurrent = (href: string) => {
   }
 
   .site-nav a[aria-current='page'] {
-    color: var(--accent-strong);
-    background: var(--accent-soft);
+    color: var(--text);
     font-weight: 700;
   }
 
-  @media (max-width: 40rem) {
-    .site-nav ul {
-      flex-wrap: wrap;
-      overflow-x: visible;
+  /* 現在地はヘッダー下端に揃えた線で示す */
+  .site-nav a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 0.6rem;
+    right: 0.6rem;
+    bottom: calc((var(--header-h) - 2.2rem) / -2);
+    height: 2px;
+    background: var(--accent);
+  }
+
+  @media (max-width: 60rem) {
+    .header-inner {
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        'brand tools'
+        'nav nav';
+      gap: 0 1rem;
+      padding-top: 0.55rem;
     }
 
-    .site-nav a {
-      padding: 0.35rem 0.55rem;
-      font-size: 0.875rem;
+    .brand {
+      grid-area: brand;
+    }
+
+    .header-tools {
+      grid-area: tools;
+    }
+
+    .site-nav {
+      grid-area: nav;
+      margin: 0.35rem -1.5rem 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      /* 右端が切れて見えることで、横に続きがあると分かるようにする */
+      mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+    }
+
+    .site-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .site-nav ul {
+      justify-content: flex-start;
+      padding: 0 1.5rem 0.15rem 0.9rem;
+      width: max-content;
+    }
+
+    .site-nav a[aria-current='page']::after {
+      bottom: -0.2rem;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .site-nav {
+      margin-left: -1.1rem;
+      margin-right: -1.1rem;
+    }
+
+    .site-nav ul {
+      padding-left: 0.5rem;
     }
   }
 </style>
