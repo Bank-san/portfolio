@@ -2,11 +2,12 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PlaceholderNote from '../../components/PlaceholderNote.astro';
-import { getPublishedWorks, KIND_LABEL, type Work } from '../../lib/works';
+import KindBadge from '../../components/KindBadge.astro';
+import { getPublishedWorks, hasDetailPage, KIND_INFO, type Work } from '../../lib/works';
 import { withBase } from '../../lib/url';
 
 export async function getStaticPaths() {
-  const works = await getPublishedWorks();
+  const works = (await getPublishedWorks()).filter(hasDetailPage);
   return works.map((work) => ({ params: { slug: work.id }, props: { work } }));
 }
 
@@ -18,16 +19,27 @@ const { work } = Astro.props;
 const { data } = work;
 const { Content } = await render(work);
 
-const textSections = [
-  { id: 'problem', title: '課題', body: data.problem },
-  { id: 'solution', title: '解決方法', body: data.solution },
-  { id: 'role', title: '担当範囲', body: data.role },
+// required: 空欄でも見出しを出し「準備中」と表示する項目。それ以外は書いてあるときだけ表示する
+type Section =
+  | { id: string; title: string; kind: 'text'; body?: string | null; required?: boolean }
+  | { id: string; title: string; kind: 'list'; items: string[]; required?: boolean }
+  | { id: string; title: string; kind: 'tags'; items: string[]; required?: boolean };
+
+const sections: Section[] = [
+  { id: 'purpose', title: '何のためのものか', kind: 'text', body: data.problem, required: true },
+  { id: 'solution', title: '解決方法', kind: 'text', body: data.solution },
+  { id: 'role', title: '担当範囲', kind: 'text', body: data.role },
+  { id: 'features', title: '何ができるか', kind: 'list', items: data.features, required: true },
+  { id: 'challenges', title: '技術的な難所・工夫', kind: 'list', items: data.challenges },
+  { id: 'tech', title: '使用技術', kind: 'tags', items: data.tech, required: true },
+  { id: 'verification', title: '確認・テスト', kind: 'list', items: data.verification },
+  { id: 'ai-usage', title: 'AI の使い方', kind: 'text', body: data.aiUsage, required: true },
+  { id: 'use-cases', title: '応用できること', kind: 'list', items: data.useCases, required: true },
 ];
-const listSections = [
-  { id: 'features', title: '主な機能', items: data.features },
-  { id: 'verification', title: '確認・テスト', items: data.verification },
-  { id: 'use-cases', title: '活用できる場面', items: data.useCases },
-];
+const isFilled = (s: Section) => (s.kind === 'text' ? Boolean(s.body) : s.items.length > 0);
+const visible = sections.filter((s) => s.required || isFilled(s));
+
+const sourceText = data.source ? data.source.replace('https://', '') : (data.sourceNote ?? '未定');
 ---
 
 <BaseLayout title={data.title} description={data.summary}>
@@ -36,8 +48,11 @@ const listSections = [
   </nav>
 
   <article>
-    <header>
-      <p><span class="badge">{KIND_LABEL[data.kind]}</span></p>
+    <header class="work-header">
+      <p class="work-meta">
+        <KindBadge kind={data.kind} />
+        {data.status && <span class="status">{data.status}</span>}
+      </p>
       <h1>{data.title}</h1>
       <p class="lead">{data.summary}</p>
       {
@@ -47,6 +62,37 @@ const listSections = [
           </div>
         )
       }
+
+      <div class="terminal spec">
+        <div class="terminal-bar">works/{work.id}.md</div>
+        <dl class="terminal-body">
+          <dt>kind</dt>
+          <dd>{KIND_INFO[data.kind].code}（{KIND_INFO[data.kind].label}）</dd>
+          {
+            data.status && (
+              <>
+                <dt>status</dt>
+                <dd>{data.status}</dd>
+              </>
+            )
+          }
+          <dt>stack</dt>
+          <dd>{data.tech.length > 0 ? data.tech.join(' · ') : '準備中'}</dd>
+          <dt>source</dt>
+          <dd>{data.source ? <a href={data.source}>{sourceText}</a> : sourceText}</dd>
+          {
+            data.demo && (
+              <>
+                <dt>demo</dt>
+                <dd>
+                  <a href={withBase(data.demo)}>{data.demo}</a>
+                </dd>
+              </>
+            )
+          }
+        </dl>
+      </div>
+
       <p class="actions">
         {
           data.demo && (
@@ -66,69 +112,31 @@ const listSections = [
     </header>
 
     {
-      textSections.map((s) => (
+      visible.map((s) => (
         <section aria-labelledby={s.id}>
           <h2 id={s.id}>{s.title}</h2>
-          {s.body ? <p>{s.body}</p> : <PlaceholderNote />}
-        </section>
-      ))
-    }
-
-    {
-      listSections.slice(0, 1).map((s) => (
-        <section aria-labelledby={s.id}>
-          <h2 id={s.id}>{s.title}</h2>
-          {s.items.length > 0 ? (
-            <ul>
+          {!isFilled(s) ? (
+            <PlaceholderNote />
+          ) : s.kind === 'text' ? (
+            <p>{s.body}</p>
+          ) : s.kind === 'tags' ? (
+            <ul class="tag-list">
+              {s.items.map((t) => (
+                <li>
+                  <span class="tag">{t}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul class:list={{ 'challenge-list': s.id === 'challenges' }}>
               {s.items.map((item) => (
                 <li>{item}</li>
               ))}
             </ul>
-          ) : (
-            <PlaceholderNote />
           )}
         </section>
       ))
     }
-
-    <section aria-labelledby="tech">
-      <h2 id="tech">使用技術</h2>
-      {
-        data.tech.length > 0 ? (
-          <ul class="tag-list">
-            {data.tech.map((t) => (
-              <li>
-                <span class="tag">{t}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <PlaceholderNote />
-        )
-      }
-    </section>
-
-    {
-      listSections.slice(1).map((s) => (
-        <section aria-labelledby={s.id}>
-          <h2 id={s.id}>{s.title}</h2>
-          {s.items.length > 0 ? (
-            <ul>
-              {s.items.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          ) : (
-            <PlaceholderNote />
-          )}
-        </section>
-      ))
-    }
-
-    <section aria-labelledby="ai-usage">
-      <h2 id="ai-usage">AI の使い方</h2>
-      {data.aiUsage ? <p>{data.aiUsage}</p> : <PlaceholderNote />}
-    </section>
 
     <div class="prose">
       <Content />
@@ -142,10 +150,62 @@ const listSections = [
     margin-bottom: 1.25rem;
   }
 
+  .work-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
+  .spec {
+    max-width: 46rem;
+    margin: 0 0 1.25rem;
+  }
+
+  .spec dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.15rem 1.25rem;
+  }
+
+  .spec dt {
+    color: var(--accent);
+  }
+
+  .spec dt::after {
+    content: ':';
+    color: var(--text-muted);
+  }
+
+  .spec dd {
+    margin: 0;
+    font-family: var(--font-sans);
+  }
+
   .actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+  }
+
+  .actions:empty {
+    display: none;
+  }
+
+  .challenge-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .challenge-list li {
+    margin: 0;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--surface);
   }
 
   .prose :global(table) {

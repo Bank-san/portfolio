@@ -1,5 +1,6 @@
 ---
-import { KIND_LABEL, type Work } from '../lib/works';
+import KindBadge from './KindBadge.astro';
+import { hasDetailPage, type Work } from '../lib/works';
 import { withBase } from '../lib/url';
 
 interface Props {
@@ -10,46 +11,84 @@ interface Props {
 const { work, headingLevel = 'h2' } = Astro.props;
 const { data } = work;
 const Heading = headingLevel;
+const linked = hasDetailPage(work);
+// カードには難所・工夫の1つ目だけを出し、詳しくは詳細ページで読んでもらう
+const highlight = data.challenges[0];
 ---
 
-<article class="card work-card">
-  <p class="work-meta"><span class="badge">{KIND_LABEL[data.kind]}</span></p>
+<article class:list={['card', 'work-card', `work-card--${data.kind}`, { 'work-card--placeholder': data.placeholder }]}>
+  <p class="work-meta">
+    <KindBadge kind={data.kind} />
+    {data.status && <span class="status">{data.status}</span>}
+  </p>
   <Heading class="work-title">
-    <a href={withBase(`/works/${work.id}/`)}>{data.title}</a>
+    {linked ? <a href={withBase(`/works/${work.id}/`)}>{data.title}</a> : data.title}
   </Heading>
+  {linked && <p class="work-path mono" aria-hidden="true">works/{work.id}</p>}
   <p class="work-summary">{data.summary}</p>
-  {data.notice && <p class="work-notice">{data.notice}</p>}
-  <ul class="tag-list" aria-label="使用技術">
-    {
-      data.tech.map((t) => (
-        <li>
-          <span class="tag">{t}</span>
-        </li>
-      ))
-    }
-  </ul>
   {
-    data.demo && (
-      <p class="work-links">
-        <a href={withBase(data.demo)}>デモを操作する →</a>
+    highlight && (
+      <p class="work-highlight">
+        <span class="work-highlight-label mono">難所・工夫</span>
+        {highlight}
       </p>
     )
   }
+  {data.notice && <p class="work-notice">{data.notice}</p>}
+  {
+    data.tech.length > 0 && (
+      <ul class="tag-list" aria-label="使用技術">
+        {data.tech.map((t) => (
+          <li>
+            <span class="tag">{t}</span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <p class="work-links">
+    {linked && <a href={withBase(`/works/${work.id}/`)}>詳細 →</a>}
+    {data.demo && <a href={withBase(data.demo)}>デモを操作する →</a>}
+    {data.source && <a href={data.source}>ソース →</a>}
+    {!data.source && data.sourceNote && <span class="muted mono">source: {data.sourceNote}</span>}
+  </p>
 </article>
 
 <style>
   .work-card {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 0.55rem;
+    border-top: 3px solid var(--accent);
+  }
+
+  .work-card--independent-demo {
+    border-top-color: var(--info);
+  }
+
+  .work-card--work {
+    border-top-color: var(--warn);
+  }
+
+  .work-card--placeholder {
+    border-style: dashed;
+    border-top-style: solid;
+    background: var(--bg-subtle);
   }
 
   .work-card > * {
     margin: 0;
   }
 
+  .work-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
   .work-title {
-    font-size: 1.15rem;
+    font-size: 1.1rem;
   }
 
   .work-title a {
@@ -62,8 +101,27 @@ const Heading = headingLevel;
     text-decoration: underline;
   }
 
+  .work-path {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: -0.4rem;
+  }
+
   .work-summary {
     color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .work-highlight {
+    font-size: 0.875rem;
+    border-left: 2px solid var(--border);
+    padding-left: 0.6rem;
+  }
+
+  .work-highlight-label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--accent);
   }
 
   .work-notice {
@@ -74,6 +132,15 @@ const Heading = headingLevel;
 
   .work-links {
     margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
     font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .work-links span {
+    font-weight: 400;
+    font-size: 0.8rem;
   }
 </style>
