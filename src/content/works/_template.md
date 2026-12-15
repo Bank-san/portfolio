@@ -1,0 +1,27 @@
+---
+# このファイルはテンプレートです（先頭が _ のファイルはサイトに表示されません）。
+# コピーして「英小文字とハイフンのファイル名.md」で保存すると、一覧と詳細ページに追加されます。
+# 本人が確認していない成果・数値は書かないでください。空欄の項目は「準備中」と表示されます。
+title: 作品名
+summary: 一覧に表示する1〜2文の説明。
+kind: personal # independent-demo（独立デモ） / personal（個人開発） / work（実務）
+notice: # 例: 架空データを使ったデモです。
+publishedAt: 2026-01-01
+order: 100
+tags: []
+tech: []
+problem:
+solution:
+role:
+features: []
+verification: []
+useCases: []
+aiUsage:
+demo: # 例: /demos/xxx/
+source: # 例: https://github.com/Bank-san/xxx
+draft: true # 公開してよい状態になったら false にする
+---
+
+## 補足
+
+本文は Markdown で自由に書けます。
