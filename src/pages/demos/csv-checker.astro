@@ -14,15 +14,12 @@ import { COURSES, FIELDS, MAX_PEOPLE } from '../../lib/applications/schema';
 
   <h1>申込CSV 整形・重複チェック</h1>
   <p class="lead">
-    講座の申込データ（CSV）を読み込み、表記をそろえ、入力ミスと重複申込を見つけて集計します。
-    結果は理由つきで表示され、整形済みのデータを CSV で書き出せます。
+    講座の申込データ（CSV）を読み込み、表記をそろえ、入力ミスと重複申込を見つけて集計します。結果は理由つきで表示され、整形済みのデータを CSV で書き出せます。
   </p>
 
   <div class="notice">
     <p>
-      <strong>データはブラウザの外へ送信されません。</strong>
-      読み込んだファイルはこのページの中だけで処理し、ページを閉じると消えます。
-      サンプルの氏名・メールアドレス・電話番号はすべて架空のものです。
+      <strong>データはブラウザの外へ送信されません。</strong>読み込んだファイルはこのページの中だけで処理し、ページを閉じると消えます。サンプルの氏名・メールアドレス・電話番号はすべて架空のものです。
     </p>
   </div>
 
@@ -255,6 +252,11 @@ import { COURSES, FIELDS, MAX_PEOPLE } from '../../lib/applications/schema';
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   }
 
+  .aggregate :global(.total-row td) {
+    font-weight: 700;
+    border-top: 2px solid var(--border);
+  }
+
   .aggregate h3 {
     margin-top: 0;
   }
@@ -294,6 +296,58 @@ import { COURSES, FIELDS, MAX_PEOPLE } from '../../lib/applications/schema';
 
   .rows-table :global(td:last-child) {
     min-width: 18rem;
+  }
+
+  /* スマートフォン幅では1行を1枚のカードとして表示する */
+  @media (max-width: 40rem) {
+    .rows-table,
+    .rows-table :global(tbody),
+    .rows-table :global(tr),
+    .rows-table :global(td) {
+      display: block;
+    }
+
+    .rows-table thead {
+      display: none;
+    }
+
+    .rows-table :global(tr) {
+      border-bottom: 1px solid var(--border);
+      padding: 0.5rem 0;
+    }
+
+    .rows-table :global(tr:last-child) {
+      border-bottom: 0;
+    }
+
+    .rows-table :global(td) {
+      display: grid;
+      grid-template-columns: 6.5rem 1fr;
+      gap: 0.5rem;
+      border-bottom: 0;
+      padding: 0.2rem 0.75rem;
+      text-align: left;
+    }
+
+    .rows-table :global(td > *) {
+      justify-self: start;
+    }
+
+    .rows-table :global(td::before) {
+      content: attr(data-label);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .rows-table :global(td:last-child) {
+      grid-template-columns: 1fr;
+      min-width: 0;
+    }
+
+    .rows-table :global(td[colspan]::before) {
+      content: none;
+    }
   }
 
   :global(.status-pill) {

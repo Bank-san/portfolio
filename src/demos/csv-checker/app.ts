@@ -26,6 +26,12 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+/** スマートフォン幅でカード表示にするとき、各セルの見出しとして使う */
+function labeled<T extends HTMLElement>(node: T, label: string): T {
+  node.dataset.label = label;
+  return node;
+}
+
 function query<T extends Element>(selector: string): T {
   const found = document.querySelector<T>(selector);
   if (!found) throw new Error(`要素が見つかりません: ${selector}`);
@@ -115,14 +121,17 @@ export function initCsvChecker() {
     rowsBody.replaceChildren(
       ...shown.map((row) =>
         el('tr', {}, [
-          el('td', { className: 'num', text: String(row.rowNumber) }),
-          el('td', {}, [
-            el('span', { className: `status-pill status-pill--${row.status}`, text: STATUS_LABEL[row.status] }),
-          ]),
-          el('td', { text: row.values.id }),
-          el('td', { text: row.values.name }),
-          el('td', { text: row.values.course }),
-          el('td', {}, [renderDetails(row)]),
+          labeled(el('td', { className: 'num', text: String(row.rowNumber) }), '行'),
+          labeled(
+            el('td', {}, [
+              el('span', { className: `status-pill status-pill--${row.status}`, text: STATUS_LABEL[row.status] }),
+            ]),
+            '判定',
+          ),
+          labeled(el('td', { text: row.values.id }), '申込ID'),
+          labeled(el('td', { text: row.values.name }), '氏名'),
+          labeled(el('td', { text: row.values.course }), 'コース'),
+          labeled(el('td', {}, [renderDetails(row)]), '理由・整形内容'),
         ]),
       ),
     );
@@ -173,8 +182,8 @@ export function initCsvChecker() {
           el('td', { className: 'num', text: String(c.people) }),
         ]),
       ),
-      el('tr', {}, [
-        el('th', { text: '合計' }),
+      el('tr', { className: 'total-row' }, [
+        el('td', { text: '合計' }),
         el('td', { className: 'num', text: String(result.byCourse.reduce((s, c) => s + c.applications, 0)) }),
         el('td', { className: 'num', text: String(result.byCourse.reduce((s, c) => s + c.people, 0)) }),
       ]),
