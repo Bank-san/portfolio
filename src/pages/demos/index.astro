@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/url';
+
+const demos = [
+  {
+    href: '/demos/csv-checker/',
+    work: '/works/csv-application-checker/',
+    title: '申込CSV 整形・重複チェックツール',
+    text: '架空の講座申込 CSV を読み込み、表記の整形・入力ミスの検出・重複申込の照合・コース別集計を行います。手元の CSV ファイルも読み込めます。',
+  },
+];
+---
+
+<BaseLayout title="操作できるデモ" description="ブラウザで操作できるデモの一覧です。">
+  <h1>操作できるデモ</h1>
+  <p class="lead">
+    ブラウザの中だけで動くデモです。サーバーへのデータ送信は行いません。サンプルデータはすべて架空のものです。
+  </p>
+  <ul class="grid demo-list">
+    {
+      demos.map((d) => (
+        <li class="card">
+          <h2>{d.title}</h2>
+          <p class="muted">{d.text}</p>
+          <p class="links">
+            <a class="button button--primary" href={withBase(d.href)}>
+              デモを開く
+            </a>
+            <a href={withBase(d.work)}>作品の説明</a>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>
+
+<style>
+  .demo-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .demo-list li {
+    margin: 0;
+  }
+
+  .demo-list h2 {
+    margin-top: 0;
+    font-size: 1.15rem;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    margin: 0;
+  }
+</style>

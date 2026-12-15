@@ -1,0 +1,380 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/url';
+import { COURSES, FIELDS, MAX_PEOPLE } from '../../lib/applications/schema';
+---
+
+<BaseLayout
+  title="申込CSV 整形・重複チェック（デモ）"
+  description="講座申込 CSV の表記をそろえ、入力ミスと重複申込を見つけて集計するデモです。データはブラウザの外へ送信されません。"
+>
+  <nav class="breadcrumb small" aria-label="パンくずリスト">
+    <a href={withBase('/demos/')}>デモ</a> / <span aria-current="page">申込CSV 整形・重複チェック</span>
+  </nav>
+
+  <h1>申込CSV 整形・重複チェック</h1>
+  <p class="lead">
+    講座の申込データ（CSV）を読み込み、表記をそろえ、入力ミスと重複申込を見つけて集計します。
+    結果は理由つきで表示され、整形済みのデータを CSV で書き出せます。
+  </p>
+
+  <div class="notice">
+    <p>
+      <strong>データはブラウザの外へ送信されません。</strong>
+      読み込んだファイルはこのページの中だけで処理し、ページを閉じると消えます。
+      サンプルの氏名・メールアドレス・電話番号はすべて架空のものです。
+    </p>
+  </div>
+
+  <section class="card panel" aria-labelledby="input-heading" data-drop-zone>
+    <h2 id="input-heading">1. CSV を読み込む</h2>
+    <div class="controls">
+      <button type="button" class="button button--primary" data-action="sample">サンプルCSVで試す</button>
+      <label class="button file-button">
+        <input type="file" accept=".csv,text/csv" data-input="file" class="visually-hidden" />
+        CSVファイルを選択
+      </label>
+      <button type="button" class="button" data-action="download-sample">サンプルCSVをダウンロード</button>
+      <button type="button" class="button" data-action="reset" disabled>初期化</button>
+    </div>
+    <p class="drop-hint small muted">この枠に CSV ファイルをドラッグ＆ドロップしても読み込めます（UTF-8 / Shift_JIS、5MB まで）。</p>
+    <p class="status" data-status role="status" aria-live="polite"></p>
+  </section>
+
+  <div data-results hidden>
+    <section aria-labelledby="summary-heading">
+      <h2 id="summary-heading">2. 結果の概要</h2>
+      <ul class="stats" data-stats></ul>
+      <ul class="small muted" data-notes></ul>
+    </section>
+
+    <section aria-labelledby="aggregate-heading">
+      <h2 id="aggregate-heading">3. 集計（有効な申込のみ）</h2>
+      <div class="aggregate">
+        <div>
+          <h3>コース別</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>コース</th><th class="num">申込件数</th><th class="num">参加人数</th></tr>
+              </thead>
+              <tbody data-by-course></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3>申込日別</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>申込日</th><th class="num">申込件数</th></tr>
+              </thead>
+              <tbody data-by-date></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="rows-heading">
+      <h2 id="rows-heading">4. 行ごとの判定と整形前後の比較</h2>
+      <fieldset class="filters">
+        <legend class="visually-hidden">表示する行の絞り込み</legend>
+        <label><input type="radio" name="row-filter" value="all" checked /> すべて</label>
+        <label><input type="radio" name="row-filter" value="valid" /> 有効</label>
+        <label><input type="radio" name="row-filter" value="duplicate" /> 重複</label>
+        <label><input type="radio" name="row-filter" value="error" /> エラー</label>
+        <label><input type="radio" name="row-filter" value="warning" /> 要確認</label>
+        <label><input type="radio" name="row-filter" value="changed" /> 整形あり</label>
+      </fieldset>
+      <div class="table-wrap">
+        <table class="rows-table">
+          <thead>
+            <tr>
+              <th class="num">行</th>
+              <th>判定</th>
+              <th>申込ID</th>
+              <th>氏名</th>
+              <th>コース</th>
+              <th>理由・整形内容</th>
+            </tr>
+          </thead>
+          <tbody data-rows></tbody>
+        </table>
+      </div>
+      <p class="small muted" data-rows-note></p>
+    </section>
+
+    <section aria-labelledby="export-heading">
+      <h2 id="export-heading">5. 書き出し</h2>
+      <div class="controls">
+        <button type="button" class="button button--primary" data-action="export-clean">整形済みCSV（有効な行のみ）</button>
+        <button type="button" class="button" data-action="export-report">判定結果CSV（全行・理由つき）</button>
+      </div>
+      <p class="small muted">
+        UTF-8（BOM 付き）で出力するため、Excel で開いても文字化けしません。
+        <code>=</code> などで始まるセルは数式として実行されないよう、先頭に <code>'</code> を付けて出力します。
+      </p>
+    </section>
+  </div>
+
+  <section aria-labelledby="howto-heading">
+    <h2 id="howto-heading">使い方と判定ルール</h2>
+    <details open>
+      <summary>使い方</summary>
+      <ol>
+        <li>「サンプルCSVで試す」を押すか、手元の CSV ファイルを選びます。</li>
+        <li>結果の概要で、入力件数と「有効・重複・エラー」の件数を確認します（合計は入力件数と一致します）。</li>
+        <li>行ごとの判定で、理由と整形前後の値を確認します。絞り込みで「エラー」だけを表示することもできます。</li>
+        <li>必要に応じて、整形済みCSV や判定結果CSV を書き出します。</li>
+        <li>「初期化」で読み込んだデータを消去します。</li>
+      </ol>
+    </details>
+    <details>
+      <summary>読み込める CSV の形式</summary>
+      <p>1行目に見出しが必要です。列の順番は自由で、次の見出しを認識します（* は必須）。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>項目</th><th>見出しとして使える別名</th></tr>
+          </thead>
+          <tbody>
+            {
+              FIELDS.map((f) => (
+                <tr>
+                  <td>
+                    {f.label}
+                    {f.required ? ' *' : ''}
+                  </td>
+                  <td>{f.aliases.join('、')}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">参加コースは {COURSES.join('・')} のいずれかです（「入門」などの省略形も可）。</p>
+    </details>
+    <details>
+      <summary>整形・判定のルール</summary>
+      <ul>
+        <li><strong>整形</strong>：全角英数字を半角に、半角カナを全角に、ふりがなはカタカナに、連続する空白は1つにそろえます。日時は「YYYY-MM-DD HH:mm」、電話番号は数字のみ、メールアドレスは小文字にします。備考は前後の空白以外変更しません。</li>
+        <li><strong>エラー</strong>（書き出し対象外）：必須項目が空、日付として読めない・存在しない日付、メールアドレスの形式不正、定義外のコース、参加人数が 1〜{MAX_PEOPLE} 以外、列の数が見出しと異なる行。</li>
+        <li><strong>重複</strong>（書き出し対象外）：申込IDが同じ、または同じコースでメールアドレスか電話番号が同じ申込。つながりのある申込を1グループにまとめ、申込日時が最も早い1件を残します。</li>
+        <li><strong>要確認</strong>（書き出し対象）：電話番号の桁数が不自然、フリガナにカタカナ以外が含まれる、同じコースに同名の申込がある場合。別人の可能性があるため自動では除外しません。</li>
+        <li>すべての値が空の行は読み飛ばし、件数には含めません。</li>
+      </ul>
+    </details>
+  </section>
+</BaseLayout>
+
+<script>
+  import { initCsvChecker } from '../../demos/csv-checker/app';
+  initCsvChecker();
+</script>
+
+<style>
+  .breadcrumb {
+    color: var(--text-muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .panel h2 {
+    margin-top: 0;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .file-button:focus-within {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .drop-hint {
+    margin: 0.9rem 0 0;
+    padding: 0.75rem;
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+  }
+
+  :global(.panel.is-dragover) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .status {
+    margin: 0.75rem 0 0;
+    font-weight: 600;
+  }
+
+  .status:empty {
+    display: none;
+  }
+
+  :global(.status.is-error) {
+    color: var(--danger);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0.75rem;
+    list-style: none;
+    padding: 0;
+  }
+
+  .stats :global(li) {
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+  }
+
+  .stats :global(.stat-label) {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .stats :global(.stat-value) {
+    display: block;
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+  }
+
+  .aggregate {
+    display: grid;
+    gap: 1rem 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+
+  .aggregate h3 {
+    margin-top: 0;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    border: 0;
+    padding: 0;
+    margin: 0 0 0.75rem;
+  }
+
+  .filters label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.2rem 0.75rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .filters label:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-weight: 700;
+  }
+
+  .rows-table :global(td:nth-child(3)),
+  .rows-table :global(td:nth-child(4)),
+  .rows-table :global(td:nth-child(5)) {
+    white-space: nowrap;
+  }
+
+  .rows-table :global(td:last-child) {
+    min-width: 18rem;
+  }
+
+  :global(.status-pill) {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0 0.5rem;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  :global(.status-pill--valid) {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+
+  :global(.status-pill--duplicate) {
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+
+  :global(.status-pill--error) {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  :global(.detail-list) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.875rem;
+  }
+
+  :global(.detail-list li) {
+    margin: 0 0 0.2rem;
+  }
+
+  :global(.detail-kind) {
+    font-weight: 700;
+    margin-right: 0.35rem;
+  }
+
+  :global(.detail-kind--error) {
+    color: var(--danger);
+  }
+
+  :global(.detail-kind--duplicate),
+  :global(.detail-kind--warning) {
+    color: var(--warn);
+  }
+
+  :global(.detail-kind--change) {
+    color: var(--info);
+  }
+
+  :global(.before) {
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
+
+  :global(.after) {
+    font-weight: 600;
+  }
+
+  :global(.cell-value) {
+    white-space: pre-wrap;
+  }
+
+  details {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.6rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  details[open] summary {
+    margin-bottom: 0.5rem;
+  }
+</style>
