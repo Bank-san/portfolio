@@ -1,0 +1,19 @@
+---
+/** セクション見出し。上に罫線と「索引番号 / 英字ラベル」を置き、右に関連ページへのリンクを置ける */
+interface Props {
+  id: string;
+  index: string;
+  label: string;
+  title: string;
+  href?: string;
+  linkText?: string;
+}
+
+const { id, index, label, title, href, linkText } = Astro.props;
+---
+
+<div class="section-head">
+  <p class="section-index" aria-hidden="true"><b>{index}</b> / {label}</p>
+  <h2 id={id}>{title}</h2>
+  {href && linkText && <a class="section-link arrow-link" href={href}>{linkText}</a>}
+</div>

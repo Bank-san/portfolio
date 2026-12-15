@@ -3,8 +3,11 @@
 # コピーして「英小文字とハイフンのファイル名.md」で保存すると、一覧と詳細ページに追加されます。
 # 本人が確認していない成果・数値は書かないでください。空欄の項目は「準備中」と表示されます。
 title: 作品名
-summary: 一覧に表示する1〜2文の説明。
-kind: personal # independent-demo（独立デモ） / personal（個人開発） / work（実務）
+summary: 何を作ったか（1〜2文）。一覧カードと詳細ページの先頭に出る。
+why: なぜ作ったか（短い1文）。
+kind: personal # personal（個人制作） / independent-demo（再制作デモ） / work（業務で関与。中身は書かず一文だけ）
+status: # 例: 公開中 / 開発中
+placeholder: false # true にすると詳細ページを作らず「準備中」の枠だけ表示
 notice: # 例: 架空データを使ったデモです。
 publishedAt: 2026-01-01
 order: 100
@@ -14,11 +17,13 @@ problem:
 solution:
 role:
 features: []
+challenges: [] # 技術的な難所・工夫
 verification: []
 useCases: []
 aiUsage:
 demo: # 例: /demos/xxx/
 source: # 例: https://github.com/Bank-san/xxx
+sourceNote: # ソースを公開しないときの説明。例: 非公開リポジトリ
 draft: true # 公開してよい状態になったら false にする
 ---
 

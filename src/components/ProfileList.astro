@@ -1,0 +1,112 @@
+---
+import type { ProfileItem } from '../data/profile';
+import { getPublishedWorks, hasDetailPage } from '../lib/works';
+import { withBase } from '../lib/url';
+import { NAV } from '../site';
+
+interface Props {
+  items: ProfileItem[];
+  headingLevel?: 'h2' | 'h3';
+  linkLabel?: string;
+}
+
+const { items, headingLevel = 'h3', linkLabel = '根拠' } = Astro.props;
+const Heading = headingLevel;
+const works = await getPublishedWorks();
+
+// 作品のファイル名かサイト内のパスを、リンク先と表示名に変換する。存在しない値はビルドを止めて気づけるようにする
+const resolve = (key: string) => {
+  if (key.startsWith('/')) {
+    const nav = NAV.find((n) => n.href === key);
+    if (!nav) throw new Error(`profile: 不明なページ ${key}`);
+    return { href: withBase(key), label: nav.label };
+  }
+  const work = works.find((w) => w.id === key);
+  if (!work) throw new Error(`profile: 不明な作品 ${key}`);
+  return { href: hasDetailPage(work) ? withBase(`/works/${work.id}/`) : withBase('/works/'), label: work.data.title };
+};
+---
+
+<ul class="profile-list">
+  {
+    items.map((item, i) => (
+      <li>
+        <p class="profile-index mono" aria-hidden="true">
+          {String(i + 1).padStart(2, '0')}
+        </p>
+        <div>
+          <Heading class="profile-title">{item.title}</Heading>
+          <p class="profile-body">{item.body}</p>
+          <p class="profile-links">
+            <span class="profile-label mono">{linkLabel}</span>
+            {item.links.map((key) => {
+              const link = resolve(key);
+              return <a href={link.href}>{link.label}</a>;
+            })}
+          </p>
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .profile-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2.5rem;
+  }
+
+  @media (max-width: 52rem) {
+    .profile-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .profile-list li {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0 0.75rem;
+    margin: 0;
+    padding: 1.35rem 0 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .profile-index {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.9;
+    color: var(--accent);
+  }
+
+  .profile-title {
+    margin: 0 0 0.4rem;
+    font-size: 1.02rem;
+    line-height: 1.6;
+  }
+
+  .profile-body {
+    margin: 0 0 0.6rem;
+    font-size: 0.93rem;
+    color: var(--text-muted);
+  }
+
+  .profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.9rem;
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.7;
+  }
+
+  .profile-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+  }
+</style>

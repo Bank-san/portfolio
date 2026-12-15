@@ -2,44 +2,79 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PlaceholderNote from '../../components/PlaceholderNote.astro';
-import { getPublishedWorks, KIND_LABEL, type Work } from '../../lib/works';
+import KindBadge from '../../components/KindBadge.astro';
+import { getPublishedWorks, hasDetailPage, KIND_INFO, type Work } from '../../lib/works';
 import { withBase } from '../../lib/url';
 
 export async function getStaticPaths() {
-  const works = await getPublishedWorks();
-  return works.map((work) => ({ params: { slug: work.id }, props: { work } }));
+  const works = (await getPublishedWorks()).filter(hasDetailPage);
+  return works.map((work, i) => ({
+    params: { slug: work.id },
+    props: { work, index: i + 1, prev: works[i - 1] ?? null, next: works[i + 1] ?? null },
+  }));
 }
 
 interface Props {
   work: Work;
+  index: number;
+  prev: Work | null;
+  next: Work | null;
 }
 
-const { work } = Astro.props;
+const { work, index, prev, next } = Astro.props;
 const { data } = work;
 const { Content } = await render(work);
 
-const textSections = [
-  { id: 'problem', title: '課題', body: data.problem },
-  { id: 'solution', title: '解決方法', body: data.solution },
-  { id: 'role', title: '担当範囲', body: data.role },
+// required: 空欄でも見出しを出し「準備中」と表示する項目。それ以外は書いてあるときだけ表示する
+type Section =
+  | { id: string; title: string; kind: 'text'; body?: string | null; required?: boolean }
+  | { id: string; title: string; kind: 'list'; items: string[]; required?: boolean }
+  | { id: string; title: string; kind: 'tags'; items: string[]; required?: boolean };
+
+const sections: Section[] = [
+  { id: 'purpose', title: '何のためのものか', kind: 'text', body: data.problem, required: true },
+  { id: 'solution', title: '解決方法', kind: 'text', body: data.solution },
+  { id: 'role', title: '担当範囲', kind: 'text', body: data.role },
+  { id: 'features', title: '何ができるか', kind: 'list', items: data.features, required: true },
+  { id: 'challenges', title: '技術的な難所・工夫', kind: 'list', items: data.challenges },
+  { id: 'tech', title: '使用技術', kind: 'tags', items: data.tech, required: true },
+  { id: 'verification', title: '確認・テスト', kind: 'list', items: data.verification },
+  { id: 'ai-usage', title: 'AI の使い方', kind: 'text', body: data.aiUsage, required: true },
+  { id: 'use-cases', title: '応用できること', kind: 'list', items: data.useCases, required: true },
 ];
-const listSections = [
-  { id: 'features', title: '主な機能', items: data.features },
-  { id: 'verification', title: '確認・テスト', items: data.verification },
-  { id: 'use-cases', title: '活用できる場面', items: data.useCases },
-];
+const isFilled = (s: Section) => (s.kind === 'text' ? Boolean(s.body) : s.items.length > 0);
+const visible = sections.filter((s) => s.required || isFilled(s));
+
+const sourceText = data.source ? data.source.replace('https://github.com/', '') : (data.sourceNote ?? '未定');
+const live = data.status?.startsWith('公開中') ?? false;
+const no = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
 <BaseLayout title={data.title} description={data.summary}>
-  <nav class="breadcrumb small" aria-label="パンくずリスト">
-    <a href={withBase('/works/')}>制作実績</a> / <span aria-current="page">{data.title}</span>
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href={withBase('/works/')}>works</a> / <span aria-current="page">{work.id}</span>
   </nav>
 
-  <article>
-    <header>
-      <p><span class="badge">{KIND_LABEL[data.kind]}</span></p>
+  <article class="work-detail">
+    <header class="detail-head">
+      <p class="detail-meta">
+        <span class="detail-no mono" aria-hidden="true">{String(index).padStart(2, '0')}</span>
+        <KindBadge kind={data.kind} />
+        {data.status && <span class:list={['state', { 'state--live': live }]}>{data.status}</span>}
+      </p>
       <h1>{data.title}</h1>
-      <p class="lead">{data.summary}</p>
+      <dl class="what-why">
+        <dt>何を</dt>
+        <dd>{data.summary}</dd>
+        {
+          data.why && (
+            <>
+              <dt>なぜ</dt>
+              <dd>{data.why}</dd>
+            </>
+          )
+        }
+      </dl>
       {
         data.notice && (
           <div class="notice">
@@ -47,105 +82,364 @@ const listSections = [
           </div>
         )
       }
-      <p class="actions">
-        {
-          data.demo && (
-            <a class="button button--primary" href={withBase(data.demo)}>
-              デモを操作する
-            </a>
-          )
-        }
-        {
-          data.source && (
-            <a class="button" href={data.source}>
-              ソースコード（GitHub）
-            </a>
-          )
-        }
-      </p>
     </header>
 
-    {
-      textSections.map((s) => (
-        <section aria-labelledby={s.id}>
-          <h2 id={s.id}>{s.title}</h2>
-          {s.body ? <p>{s.body}</p> : <PlaceholderNote />}
-        </section>
-      ))
-    }
+    <div class="detail-layout">
+      <aside class="detail-aside" aria-label="作品の概要">
+        <div class="spec">
+          <p class="spec-head mono">spec</p>
+          <dl>
+            <dt>区分</dt>
+            <dd>{KIND_INFO[data.kind].label}</dd>
+            {
+              data.status && (
+                <>
+                  <dt>状態</dt>
+                  <dd>{data.status}</dd>
+                </>
+              )
+            }
+            <dt>ソース</dt>
+            <dd class="mono">{data.source ? <a href={data.source}>{sourceText}</a> : sourceText}</dd>
+            {
+              data.demo && (
+                <>
+                  <dt>デモ</dt>
+                  <dd class="mono">
+                    <a href={withBase(data.demo)}>{data.demo}</a>
+                  </dd>
+                </>
+              )
+            }
+          </dl>
+          {
+            (data.demo || data.source) && (
+              <p class="spec-actions">
+                {data.demo && (
+                  <a class="button button--primary" href={withBase(data.demo)}>
+                    デモを操作する
+                  </a>
+                )}
+                {data.source && (
+                  <a class="button" href={data.source}>
+                    ソースコード（GitHub）
+                  </a>
+                )}
+              </p>
+            )
+          }
+        </div>
+        <nav class="toc" aria-label="このページの内容">
+          <p class="spec-head mono">contents</p>
+          <ol>
+            {
+              visible.map((s, i) => (
+                <li>
+                  <a href={`#${s.id}`}>
+                    <span class="mono">{no(i)}</span>
+                    {s.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+      </aside>
 
-    {
-      listSections.slice(0, 1).map((s) => (
-        <section aria-labelledby={s.id}>
-          <h2 id={s.id}>{s.title}</h2>
-          {s.items.length > 0 ? (
-            <ul>
-              {s.items.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          ) : (
-            <PlaceholderNote />
-          )}
-        </section>
-      ))
-    }
+      <div class="detail-body">
+        {
+          visible.map((s, i) => (
+            <section aria-labelledby={s.id} class="detail-section">
+              <p class="detail-section-no mono" aria-hidden="true">
+                {no(i)}
+              </p>
+              <h2 id={s.id}>{s.title}</h2>
+              {!isFilled(s) ? (
+                <PlaceholderNote />
+              ) : s.kind === 'text' ? (
+                <p>{s.body}</p>
+              ) : s.kind === 'tags' ? (
+                <ul class="tag-list">
+                  {s.items.map((t) => (
+                    <li>
+                      <span class="tag">{t}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : s.id === 'challenges' ? (
+                <ol class="challenge-list">
+                  {s.items.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ol>
+              ) : (
+                <ul class="detail-list">
+                  {s.items.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))
+        }
 
-    <section aria-labelledby="tech">
-      <h2 id="tech">使用技術</h2>
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+    </div>
+
+    <nav class="pager" aria-label="ほかの作品">
       {
-        data.tech.length > 0 ? (
-          <ul class="tag-list">
-            {data.tech.map((t) => (
-              <li>
-                <span class="tag">{t}</span>
-              </li>
-            ))}
-          </ul>
+        prev ? (
+          <a class="pager-link" href={withBase(`/works/${prev.id}/`)} rel="prev">
+            <span class="pager-label mono">← 前の作品</span>
+            <span class="pager-title">{prev.data.title}</span>
+          </a>
         ) : (
-          <PlaceholderNote />
+          <span />
         )
       }
-    </section>
-
-    {
-      listSections.slice(1).map((s) => (
-        <section aria-labelledby={s.id}>
-          <h2 id={s.id}>{s.title}</h2>
-          {s.items.length > 0 ? (
-            <ul>
-              {s.items.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          ) : (
-            <PlaceholderNote />
-          )}
-        </section>
-      ))
-    }
-
-    <section aria-labelledby="ai-usage">
-      <h2 id="ai-usage">AI の使い方</h2>
-      {data.aiUsage ? <p>{data.aiUsage}</p> : <PlaceholderNote />}
-    </section>
-
-    <div class="prose">
-      <Content />
-    </div>
+      {
+        next ? (
+          <a class="pager-link pager-link--next" href={withBase(`/works/${next.id}/`)} rel="next">
+            <span class="pager-label mono">次の作品 →</span>
+            <span class="pager-title">{next.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+    </nav>
   </article>
 </BaseLayout>
 
 <style>
-  .breadcrumb {
-    color: var(--text-muted);
-    margin-bottom: 1.25rem;
+  .detail-head {
+    max-width: 52rem;
+    padding-bottom: 2rem;
   }
 
-  .actions {
+  .detail-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+    margin: 0 0 0.9rem;
+  }
+
+  .detail-no {
+    font-size: 0.8rem;
+    color: var(--text-faint);
+  }
+
+  .detail-head h1 {
+    font-size: clamp(1.7rem, 3.8vw, 2.5rem);
+    margin-bottom: 1.5rem;
+  }
+
+  .what-why {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.55rem 1.1rem;
+    margin: 0 0 1.5rem;
+    font-size: 1.05rem;
+    line-height: 1.85;
+  }
+
+  .what-why dt {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    line-height: 2.55;
+    color: var(--text-faint);
+  }
+
+  .what-why dt::after {
+    content: ' :';
+  }
+
+  .what-why dd {
+    margin: 0;
+  }
+
+  .what-why dd:last-of-type {
+    color: var(--text-muted);
+  }
+
+  /* ===== 本文とサイドの2段組み ===== */
+  .detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17.5rem;
+    grid-template-areas: 'body aside';
+    gap: 3.5rem;
+    align-items: start;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .detail-body {
+    grid-area: body;
+    max-width: var(--prose-width);
+  }
+
+  .detail-aside {
+    grid-area: aside;
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (max-width: 60rem) {
+    .detail-layout {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'aside'
+        'body';
+      gap: 1.5rem;
+    }
+
+    .detail-aside {
+      position: static;
+    }
+
+    .toc {
+      display: none;
+    }
+  }
+
+  .spec,
+  .toc {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    padding: 1rem 1.1rem 1.1rem;
+  }
+
+  .spec-head {
+    margin: 0 0 0.65rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+  }
+
+  .spec dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.45rem 1rem;
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+
+  .spec dt {
+    color: var(--text-faint);
+    font-size: 0.8rem;
+  }
+
+  .spec dd {
+    margin: 0;
+  }
+
+  .spec dd.mono {
+    font-size: 0.78rem;
+  }
+
+  .spec-actions {
+    display: grid;
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+  }
+
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .toc li {
+    margin: 0;
+  }
+
+  .toc a {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.28rem 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .toc a .mono {
+    font-size: 0.72rem;
+    line-height: 2;
+    color: var(--text-faint);
+  }
+
+  .toc a:hover {
+    color: var(--accent-strong);
+  }
+
+  /* ===== 本文のセクション ===== */
+  .detail-section {
+    position: relative;
+    padding-bottom: 0.5rem;
+  }
+
+  .detail-section + .detail-section {
+    margin-top: 2.5rem;
+  }
+
+  .detail-section-no {
+    margin: 0 0 0.15rem;
+    font-size: 0.74rem;
+    color: var(--accent);
+  }
+
+  .detail-section h2 {
+    margin: 0 0 0.9rem;
+    font-size: 1.3rem;
+  }
+
+  .detail-list {
+    padding-left: 1.5rem;
+  }
+
+  .detail-list li::marker {
+    content: '–  ';
+    font-family: var(--font-mono);
+  }
+
+  .challenge-list {
+    list-style: none;
+    counter-reset: challenge;
+    padding: 0;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .challenge-list li {
+    counter-increment: challenge;
+    position: relative;
+    margin: 0;
+    padding: 1rem 0 1rem 2.6rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .challenge-list li::before {
+    content: counter(challenge, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 1.05rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent);
+  }
+
+  .prose :global(h2) {
+    font-size: 1.3rem;
+    margin-top: 2.5rem;
   }
 
   .prose :global(table) {
@@ -155,5 +449,57 @@ const listSections = [
 
   .prose :global(th) {
     white-space: normal;
+  }
+
+  /* ===== 前後の作品 ===== */
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .pager-link {
+    display: grid;
+    gap: 0.2rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.12s ease;
+  }
+
+  .pager-link:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .pager-link--next {
+    text-align: right;
+  }
+
+  .pager-label {
+    font-size: 0.74rem;
+    color: var(--text-faint);
+  }
+
+  .pager-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 40rem) {
+    .pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pager-link--next {
+      text-align: left;
+    }
   }
 </style>
