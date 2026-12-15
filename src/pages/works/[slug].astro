@@ -1,0 +1,159 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PlaceholderNote from '../../components/PlaceholderNote.astro';
+import { getPublishedWorks, KIND_LABEL, type Work } from '../../lib/works';
+import { withBase } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const works = await getPublishedWorks();
+  return works.map((work) => ({ params: { slug: work.id }, props: { work } }));
+}
+
+interface Props {
+  work: Work;
+}
+
+const { work } = Astro.props;
+const { data } = work;
+const { Content } = await render(work);
+
+const textSections = [
+  { id: 'problem', title: '課題', body: data.problem },
+  { id: 'solution', title: '解決方法', body: data.solution },
+  { id: 'role', title: '担当範囲', body: data.role },
+];
+const listSections = [
+  { id: 'features', title: '主な機能', items: data.features },
+  { id: 'verification', title: '確認・テスト', items: data.verification },
+  { id: 'use-cases', title: '活用できる場面', items: data.useCases },
+];
+---
+
+<BaseLayout title={data.title} description={data.summary}>
+  <nav class="breadcrumb small" aria-label="パンくずリスト">
+    <a href={withBase('/works/')}>制作実績</a> / <span aria-current="page">{data.title}</span>
+  </nav>
+
+  <article>
+    <header>
+      <p><span class="badge">{KIND_LABEL[data.kind]}</span></p>
+      <h1>{data.title}</h1>
+      <p class="lead">{data.summary}</p>
+      {
+        data.notice && (
+          <div class="notice">
+            <p>{data.notice}</p>
+          </div>
+        )
+      }
+      <p class="actions">
+        {
+          data.demo && (
+            <a class="button button--primary" href={withBase(data.demo)}>
+              デモを操作する
+            </a>
+          )
+        }
+        {
+          data.source && (
+            <a class="button" href={data.source}>
+              ソースコード（GitHub）
+            </a>
+          )
+        }
+      </p>
+    </header>
+
+    {
+      textSections.map((s) => (
+        <section aria-labelledby={s.id}>
+          <h2 id={s.id}>{s.title}</h2>
+          {s.body ? <p>{s.body}</p> : <PlaceholderNote />}
+        </section>
+      ))
+    }
+
+    {
+      listSections.slice(0, 1).map((s) => (
+        <section aria-labelledby={s.id}>
+          <h2 id={s.id}>{s.title}</h2>
+          {s.items.length > 0 ? (
+            <ul>
+              {s.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          ) : (
+            <PlaceholderNote />
+          )}
+        </section>
+      ))
+    }
+
+    <section aria-labelledby="tech">
+      <h2 id="tech">使用技術</h2>
+      {
+        data.tech.length > 0 ? (
+          <ul class="tag-list">
+            {data.tech.map((t) => (
+              <li>
+                <span class="tag">{t}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <PlaceholderNote />
+        )
+      }
+    </section>
+
+    {
+      listSections.slice(1).map((s) => (
+        <section aria-labelledby={s.id}>
+          <h2 id={s.id}>{s.title}</h2>
+          {s.items.length > 0 ? (
+            <ul>
+              {s.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          ) : (
+            <PlaceholderNote />
+          )}
+        </section>
+      ))
+    }
+
+    <section aria-labelledby="ai-usage">
+      <h2 id="ai-usage">AI の使い方</h2>
+      {data.aiUsage ? <p>{data.aiUsage}</p> : <PlaceholderNote />}
+    </section>
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .breadcrumb {
+    color: var(--text-muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .prose :global(table) {
+    margin: 0 0 1rem;
+    border: 1px solid var(--border);
+  }
+
+  .prose :global(th) {
+    white-space: normal;
+  }
+</style>

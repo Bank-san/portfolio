@@ -1,0 +1,8 @@
+---
+interface Props {
+  text?: string;
+}
+const { text = '準備中です。内容を確認してから掲載します。' } = Astro.props;
+---
+
+<p class="placeholder">{text}</p>

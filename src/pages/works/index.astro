@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import { getPublishedWorks } from '../../lib/works';
+
+const works = await getPublishedWorks();
+---
+
+<BaseLayout title="制作実績" description="Bank の制作実績の一覧です。">
+  <h1>制作実績</h1>
+  <p class="lead">
+    作品ごとに、解決したい課題・機能・使用技術・確認方法をまとめています。カードを選ぶと詳細を表示します。
+  </p>
+  <div class="notice">
+    <p>
+      現在掲載しているのは、業務経験を一般化して新しく作った独立デモです。架空のデータと新規に書いたコードのみを使っており、実際の業務で作成・納品したものではありません。
+    </p>
+  </div>
+  <div class="grid">
+    {works.map((work) => <WorkCard work={work} />)}
+  </div>
+</BaseLayout>

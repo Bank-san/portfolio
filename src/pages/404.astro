@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/url';
+---
+
+<BaseLayout title="ページが見つかりません">
+  <h1>ページが見つかりません</h1>
+  <p>URL が変わったか、ページが削除された可能性があります。</p>
+  <p><a href={withBase('/')}>トップページへ戻る</a></p>
+</BaseLayout>
