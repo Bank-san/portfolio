@@ -29,17 +29,22 @@ const resolve = (key: string) => {
 
 <ul class="profile-list">
   {
-    items.map((item) => (
+    items.map((item, i) => (
       <li>
-        <Heading class="profile-title no-mark">{item.title}</Heading>
-        <p class="profile-body">{item.body}</p>
-        <p class="profile-links small">
-          <span class="muted">{linkLabel}:</span>
-          {item.links.map((key) => {
-            const link = resolve(key);
-            return <a href={link.href}>{link.label}</a>;
-          })}
+        <p class="profile-index mono" aria-hidden="true">
+          {String(i + 1).padStart(2, '0')}
         </p>
+        <div>
+          <Heading class="profile-title">{item.title}</Heading>
+          <p class="profile-body">{item.body}</p>
+          <p class="profile-links">
+            <span class="profile-label mono">{linkLabel}</span>
+            {item.links.map((key) => {
+              const link = resolve(key);
+              return <a href={link.href}>{link.label}</a>;
+            })}
+          </p>
+        </div>
       </li>
     ))
   }
@@ -49,32 +54,59 @@ const resolve = (key: string) => {
   .profile-list {
     list-style: none;
     padding: 0;
+    margin: 0;
     display: grid;
-    gap: 0.75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2.5rem;
+  }
+
+  @media (max-width: 52rem) {
+    .profile-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .profile-list li {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 0 0.75rem;
     margin: 0;
-    padding: 0.85rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
+    padding: 1.35rem 0 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .profile-index {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.9;
+    color: var(--accent);
   }
 
   .profile-title {
-    margin: 0 0 0.25rem;
-    font-size: 1rem;
+    margin: 0 0 0.4rem;
+    font-size: 1.02rem;
+    line-height: 1.6;
   }
 
   .profile-body {
-    margin: 0 0 0.35rem;
-    font-size: 0.95rem;
+    margin: 0 0 0.6rem;
+    font-size: 0.93rem;
+    color: var(--text-muted);
   }
 
   .profile-links {
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     gap: 0.2rem 0.9rem;
     margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.7;
+  }
+
+  .profile-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
   }
 </style>

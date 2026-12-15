@@ -1,17 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import WorkCard from '../components/WorkCard.astro';
+import WorkRow from '../components/WorkRow.astro';
+import SectionHead from '../components/SectionHead.astro';
 import ProfileList from '../components/ProfileList.astro';
 import { CAPABILITIES, INTERESTS } from '../data/profile';
-import { countTech, getPublishedWorks, hasDetailPage, KIND_INFO } from '../lib/works';
+import { countTech, getPublishedWorks, groupByKind, hasDetailPage, KIND_INFO } from '../lib/works';
 import { withBase } from '../lib/url';
-import { SITE } from '../site';
 
 const works = await getPublishedWorks();
-// トップでは中身を説明できる作品（詳細ページがあるもの）をカードで出す
+// トップでは中身を説明できる作品（詳細ページがあるもの）を並べる
 const featured = works.filter(hasDetailPage);
+const groups = groupByKind(works);
 const stack = countTech(works)
-  .slice(0, 10)
+  .slice(0, 12)
   .map((t) => t.name);
 
 const sections = [
@@ -25,10 +26,12 @@ const sections = [
 ---
 
 <BaseLayout>
-  <section class="hero">
+  <section class="hero" aria-labelledby="hero-heading">
     <div class="hero-text">
-      <p class="eyebrow mono">~/bank $ cat README.md</p>
-      <h1>解析・自動化・AI 駆動開発の制作実績</h1>
+      <p class="eyebrow">Bank — technical portfolio</p>
+      <h1 id="hero-heading" class="hero-title">
+        <span>解析・自動化・</span><span>AI 駆動開発の</span><span>制作実績</span>
+      </h1>
       <p class="lead">
         受付システム、ブラウザ拡張、音声の文字起こし、バイナリ解析のツール群、ローカル LLM の検証環境、CAD のプログラム生成など、分野をまたいで作ってきたものを掲載しています。作品ごとに、何を・なぜ作ったか、どう動くか、どこが難しかったか、AI エージェントとどう分担したかを書いています。
       </p>
@@ -36,59 +39,83 @@ const sections = [
         <a class="button button--primary" href={withBase('/works/')}>制作実績を見る</a>
         <a class="button" href={withBase('/demos/csv-checker/')}>デモを試す</a>
       </p>
+      <ul class="hero-counts" aria-label="掲載している作品の数">
+        {
+          groups.map((g) => (
+            <li>
+              <span class={`count-dot count-dot--${g.kind}`} aria-hidden="true" />
+              {KIND_INFO[g.kind].label}
+              <b class="mono">{g.works.length}</b>
+            </li>
+          ))
+        }
+      </ul>
     </div>
 
-    <div class="terminal hero-terminal" aria-label="作品の一覧（ターミナル風の表示）" role="region">
-      <div class="terminal-bar">{SITE.name.toLowerCase()}@portfolio: ~/works</div>
-      <div class="terminal-body">
-        <p class="line"><span class="prompt">$ </span>ls works/ --group-by=kind</p>
-        <ul class="ls">
-          {
-            works.map((w) => (
-              <li>
-                <span class={`ls-kind ls-kind--${w.data.kind}`}>[{KIND_INFO[w.data.kind].code}]</span>
-                {hasDetailPage(w) ? (
-                  <a href={withBase(`/works/${w.id}/`)}>{w.data.title}</a>
-                ) : (
-                  <span>{w.data.title}</span>
-                )}
-              </li>
-            ))
-          }
-        </ul>
-        <p class="line"><span class="prompt">$ </span>cat stack.txt</p>
-        <p class="line stack">{stack.join(' · ')}</p>
+    <div class="panel-term hero-index" role="region" aria-label="作品の索引">
+      <div class="panel-term-head">
+        <span><span class="prompt">$</span> ls <b>~/works</b></span>
+        <span>{works.length} entries</span>
+      </div>
+      <ol class="index-list">
+        {
+          works.map((w, i) => (
+            <li>
+              <span class="index-no mono" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span class={`index-kind mono index-kind--${w.data.kind}`}>{KIND_INFO[w.data.kind].code}</span>
+              {hasDetailPage(w) ? (
+                <a href={withBase(`/works/${w.id}/`)}>{w.data.title}</a>
+              ) : (
+                <span class="index-plain">{w.data.title}</span>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+      <div class="index-stack">
+        <p class="mono"><span class="prompt">$</span> cat stack.txt</p>
+        <p class="stack-line">{stack.join(' · ')}</p>
       </div>
     </div>
   </section>
 
   <section aria-labelledby="works-heading">
-    <div class="section-header">
-      <h2 id="works-heading">作ってきたもの</h2>
-      <a href={withBase('/works/')}>区分ごとの一覧 →</a>
-    </div>
-    <div class="grid">
-      {featured.map((work) => <WorkCard work={work} headingLevel="h3" />)}
+    <SectionHead
+      id="works-heading"
+      index="01"
+      label="works"
+      title="作ってきたもの"
+      href={withBase('/works/')}
+      linkText="区分ごとの一覧"
+    />
+    <div class="work-list">
+      {featured.map((work, i) => <WorkRow work={work} index={i + 1} />)}
     </div>
   </section>
 
   <section aria-labelledby="interests-heading">
-    <h2 id="interests-heading">関心のあること</h2>
-    <p class="muted small">掲載している作品から読み取れる関心をまとめています。自己紹介文は準備中です。</p>
+    <SectionHead id="interests-heading" index="02" label="interests" title="関心のあること" />
+    <p class="section-note">掲載している作品から読み取れる関心をまとめています。自己紹介文は準備中です。</p>
     <ProfileList items={INTERESTS} headingLevel="h3" linkLabel="関連する作品" />
   </section>
 
   <section aria-labelledby="capabilities-heading">
-    <div class="section-header">
-      <h2 id="capabilities-heading">できること</h2>
-      <a href={withBase('/capabilities/')}>根拠の作品つきで見る →</a>
-    </div>
-    <ul class="capability-summary">
+    <SectionHead
+      id="capabilities-heading"
+      index="03"
+      label="capabilities"
+      title="できること"
+      href={withBase('/capabilities/')}
+      linkText="根拠の作品つきで見る"
+    />
+    <ul class="capability-grid">
       {
         CAPABILITIES.map((c) => (
           <li>
-            <strong>{c.title}</strong>
-            <span class="muted small">{c.body}</span>
+            <h3>{c.title}</h3>
+            <p>{c.body}</p>
           </li>
         ))
       }
@@ -96,16 +123,16 @@ const sections = [
   </section>
 
   <section aria-labelledby="sections-heading">
-    <h2 id="sections-heading">このサイトの内容</h2>
+    <SectionHead id="sections-heading" index="04" label="sitemap" title="このサイトの内容" />
     <ul class="site-map">
       {
         sections.map((s) => (
           <li>
-            <a href={withBase(s.href)} class="mono">
-              {s.href}
+            <a href={withBase(s.href)}>
+              <span class="site-map-path mono">{s.href}</span>
+              <span class="site-map-title">{s.title}</span>
+              <span class="site-map-text">{s.text}</span>
             </a>
-            <span>{s.title}</span>
-            <span class="muted small">{s.text}</span>
           </li>
         ))
       }
@@ -114,115 +141,277 @@ const sections = [
 </BaseLayout>
 
 <style>
+  /* ===== ヒーロー ===== */
   .hero {
+    position: relative;
     display: grid;
-    gap: 1.5rem;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 3rem;
     align-items: start;
-    padding: 1rem 0 0.5rem;
+    padding: 1.25rem 0 1rem;
   }
 
-  @media (max-width: 52rem) {
+  /* 方眼の点。紙の設計図のような地を、文字の後ろに薄く敷く */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: -2.5rem calc(50% - 50vw) 0;
+    z-index: -1;
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+    pointer-events: none;
+  }
+
+  @media (max-width: 56rem) {
     .hero {
       grid-template-columns: minmax(0, 1fr);
+      gap: 2.25rem;
+      padding-top: 1.25rem;
     }
   }
 
-  .eyebrow {
-    font-size: 0.85rem;
-    color: var(--accent);
-    margin-bottom: 0.25rem;
+  .hero-title {
+    font-size: clamp(2.1rem, 5.2vw, 3.35rem);
+    line-height: 1.22;
+    margin: 0 0 1.4rem;
+  }
+
+  /* 句の途中で改行されないよう、まとまりごとに折り返す */
+  .hero-title span {
+    display: inline-block;
+  }
+
+  .hero .lead {
+    font-size: 1.04rem;
   }
 
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-top: 1.5rem;
+    margin: 1.75rem 0 1.5rem;
   }
 
-  .hero-terminal .line {
-    margin: 0;
-    white-space: pre-wrap;
-  }
-
-  .ls {
+  .hero-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
     list-style: none;
-    padding: 0.25rem 0 0.75rem;
+    padding: 1rem 0 0;
     margin: 0;
-  }
-
-  .ls li {
-    margin: 0;
-    display: grid;
-    grid-template-columns: 6.5rem 1fr;
-    gap: 0.5rem;
-  }
-
-  .ls a {
-    color: var(--text);
-    text-decoration-color: var(--border);
-  }
-
-  .ls a:hover {
-    color: var(--accent);
-  }
-
-  .ls-kind {
-    color: var(--accent);
-  }
-
-  .ls-kind--independent-demo {
-    color: var(--info);
-  }
-
-  .ls-kind--work {
-    color: var(--warn);
-  }
-
-  .stack {
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
     color: var(--text-muted);
   }
 
-  .capability-summary {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 0.5rem 1.5rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-  }
-
-  .capability-summary li {
+  .hero-counts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     margin: 0;
-    display: grid;
-    gap: 0.1rem;
-    padding-left: 0.8rem;
-    border-left: 2px solid var(--accent);
   }
 
+  .hero-counts b {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .count-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 1px;
+    background: var(--accent);
+  }
+
+  .count-dot--independent-demo {
+    background: var(--info);
+  }
+
+  .count-dot--work {
+    background: var(--warn);
+  }
+
+  /* ===== 作品の索引パネル ===== */
+  .hero-index {
+    margin-top: 0.4rem;
+  }
+
+  .index-list {
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 0;
+  }
+
+  .index-list li {
+    display: grid;
+    grid-template-columns: 1.75rem 4.75rem minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: baseline;
+    margin: 0;
+    padding: 0.32rem 1rem;
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+
+  .index-list li:has(a):hover {
+    background: var(--bg-subtle);
+  }
+
+  .index-no {
+    font-size: 0.72rem;
+    color: var(--text-faint);
+  }
+
+  .index-kind {
+    font-size: 0.72rem;
+    color: var(--accent);
+  }
+
+  .index-kind::before {
+    content: '[';
+    color: var(--text-faint);
+  }
+
+  .index-kind::after {
+    content: ']';
+    color: var(--text-faint);
+  }
+
+  .index-kind--independent-demo {
+    color: var(--info);
+  }
+
+  .index-kind--work {
+    color: var(--warn);
+  }
+
+  .index-list a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .index-list a:hover {
+    color: var(--accent-strong);
+    text-decoration: underline;
+  }
+
+  .index-plain {
+    color: var(--text-muted);
+  }
+
+  .index-stack {
+    padding: 0.75rem 1rem 0.9rem;
+    border-top: 1px dashed var(--border);
+    font-size: 0.78rem;
+  }
+
+  .index-stack p {
+    margin: 0;
+  }
+
+  .index-stack .mono {
+    color: var(--text-faint);
+  }
+
+  .stack-line {
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-top: 0.2rem !important;
+  }
+
+  /* ===== 作品一覧 ===== */
+  .work-list {
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ===== できること ===== */
+  /* 罫線で区切った表のような並び。項目数が列数で割り切れなくても空きが目立たないよう、各項目に線を持たせる */
+  .capability-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0 1px 1px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  }
+
+  .capability-grid li {
+    margin: 0 -1px -1px 0;
+    padding: 1.2rem 1.25rem 1.3rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .capability-grid h3 {
+    margin: 0 0 0.4rem;
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+
+  .capability-grid h3::before {
+    content: '▸ ';
+    color: var(--accent);
+    font-family: var(--font-mono);
+  }
+
+  .capability-grid p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.75;
+    color: var(--text-muted);
+  }
+
+  /* ===== サイトの内容 ===== */
   .site-map {
     list-style: none;
+    margin: 0;
     padding: 0;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-top: 1px solid var(--border);
   }
 
   .site-map li {
     margin: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .site-map a {
     display: grid;
-    grid-template-columns: 11rem 9rem 1fr;
-    gap: 0.25rem 1rem;
-    padding: 0.55rem 1rem;
+    grid-template-columns: 11rem 10rem minmax(0, 1fr);
+    gap: 0.2rem 1.5rem;
     align-items: baseline;
+    padding: 0.85rem 0.5rem;
+    color: var(--text);
+    text-decoration: none;
+    transition: background-color 0.12s ease;
   }
 
-  .site-map li + li {
-    border-top: 1px solid var(--border);
+  .site-map a:hover {
+    background: var(--bg-subtle);
   }
 
-  @media (max-width: 40rem) {
-    .site-map li {
-      grid-template-columns: 1fr;
+  .site-map a:hover .site-map-path {
+    color: var(--accent-strong);
+  }
+
+  .site-map-path {
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+
+  .site-map-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .site-map-text {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 44rem) {
+    .site-map a {
+      grid-template-columns: minmax(0, 1fr);
       gap: 0;
     }
   }
