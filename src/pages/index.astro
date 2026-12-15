@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import WorkCard from '../components/WorkCard.astro';
-import PlaceholderNote from '../components/PlaceholderNote.astro';
+import ProfileList from '../components/ProfileList.astro';
+import { CAPABILITIES, INTERESTS } from '../data/profile';
 import { countTech, getPublishedWorks, hasDetailPage, KIND_INFO } from '../lib/works';
 import { withBase } from '../lib/url';
 import { SITE } from '../site';
@@ -18,7 +19,7 @@ const sections = [
   { href: '/demos/', title: '操作できるデモ', text: 'ブラウザで動かせるデモ（架空データ）' },
   { href: '/skills/', title: 'スキル・技術', text: 'このサイトとデモで使っている技術' },
   { href: '/ai-development/', title: 'AI駆動開発', text: 'AI コーディングエージェントとの開発の進め方' },
-  { href: '/capabilities/', title: 'できること', text: 'デモで示している領域と作れるものの例' },
+  { href: '/capabilities/', title: 'できること', text: '作れるものと、その根拠になる作品' },
   { href: '/contact/', title: 'GitHub・連絡先', text: 'ソースコードの公開先と連絡先' },
 ];
 ---
@@ -29,7 +30,7 @@ const sections = [
       <p class="eyebrow mono">~/bank $ cat README.md</p>
       <h1>解析・自動化・AI 駆動開発の制作実績</h1>
       <p class="lead">
-        ブラウザ拡張、バイナリ解析のツール群、ローカル LLM の検証環境、CAD のプログラム生成など、分野をまたいで作ったものを掲載しています。作品ごとに、何のためか・どう動くか・どこが難しかったか・AI エージェントとどう分担したかを書いています。
+        受付システム、ブラウザ拡張、音声の文字起こし、バイナリ解析のツール群、ローカル LLM の検証環境、CAD のプログラム生成など、分野をまたいで作ってきたものを掲載しています。作品ごとに、何を・なぜ作ったか、どう動くか、どこが難しかったか、AI エージェントとどう分担したかを書いています。
       </p>
       <p class="hero-actions">
         <a class="button button--primary" href={withBase('/works/')}>制作実績を見る</a>
@@ -63,7 +64,7 @@ const sections = [
 
   <section aria-labelledby="works-heading">
     <div class="section-header">
-      <h2 id="works-heading">制作実績</h2>
+      <h2 id="works-heading">作ってきたもの</h2>
       <a href={withBase('/works/')}>区分ごとの一覧 →</a>
     </div>
     <div class="grid">
@@ -71,15 +72,27 @@ const sections = [
     </div>
   </section>
 
-  <section aria-labelledby="about-heading">
-    <h2 id="about-heading">自己紹介</h2>
-    <dl class="definition-list">
-      <dt>名前</dt>
-      <dd>{SITE.name}</dd>
-      <dt>紹介</dt>
-      <dd>準備中</dd>
-    </dl>
-    <PlaceholderNote text="自己紹介文は準備中です。" />
+  <section aria-labelledby="interests-heading">
+    <h2 id="interests-heading">関心のあること</h2>
+    <p class="muted small">掲載している作品から読み取れる関心をまとめています。自己紹介文は準備中です。</p>
+    <ProfileList items={INTERESTS} headingLevel="h3" linkLabel="関連する作品" />
+  </section>
+
+  <section aria-labelledby="capabilities-heading">
+    <div class="section-header">
+      <h2 id="capabilities-heading">できること</h2>
+      <a href={withBase('/capabilities/')}>根拠の作品つきで見る →</a>
+    </div>
+    <ul class="capability-summary">
+      {
+        CAPABILITIES.map((c) => (
+          <li>
+            <strong>{c.title}</strong>
+            <span class="muted small">{c.body}</span>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 
   <section aria-labelledby="sections-heading">
@@ -169,6 +182,22 @@ const sections = [
 
   .stack {
     color: var(--text-muted);
+  }
+
+  .capability-summary {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  }
+
+  .capability-summary li {
+    margin: 0;
+    display: grid;
+    gap: 0.1rem;
+    padding-left: 0.8rem;
+    border-left: 2px solid var(--accent);
   }
 
   .site-map {
