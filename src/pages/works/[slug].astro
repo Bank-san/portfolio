@@ -54,7 +54,18 @@ const sourceText = data.source ? data.source.replace('https://', '') : (data.sou
         {data.status && <span class="status">{data.status}</span>}
       </p>
       <h1>{data.title}</h1>
-      <p class="lead">{data.summary}</p>
+      <dl class="what-why lead">
+        <dt>何を</dt>
+        <dd>{data.summary}</dd>
+        {
+          data.why && (
+            <>
+              <dt>なぜ</dt>
+              <dd>{data.why}</dd>
+            </>
+          )
+        }
+      </dl>
       {
         data.notice && (
           <div class="notice">
@@ -155,6 +166,25 @@ const sourceText = data.source ? data.source.replace('https://', '') : (data.sou
     flex-wrap: wrap;
     gap: 0.4rem;
     align-items: center;
+  }
+
+  .what-why {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.4rem 0.9rem;
+    margin: 0 0 1.25rem;
+  }
+
+  .what-why dt {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--accent);
+    padding-top: 0.15rem;
+  }
+
+  .what-why dd {
+    margin: 0;
+    color: var(--text);
   }
 
   .spec {

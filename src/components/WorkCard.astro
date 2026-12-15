@@ -12,8 +12,6 @@ const { work, headingLevel = 'h2' } = Astro.props;
 const { data } = work;
 const Heading = headingLevel;
 const linked = hasDetailPage(work);
-// カードには難所・工夫の1つ目だけを出し、詳しくは詳細ページで読んでもらう
-const highlight = data.challenges[0];
 ---
 
 <article class:list={['card', 'work-card', `work-card--${data.kind}`, { 'work-card--placeholder': data.placeholder }]}>
@@ -25,15 +23,18 @@ const highlight = data.challenges[0];
     {linked ? <a href={withBase(`/works/${work.id}/`)}>{data.title}</a> : data.title}
   </Heading>
   {linked && <p class="work-path mono" aria-hidden="true">works/{work.id}</p>}
-  <p class="work-summary">{data.summary}</p>
-  {
-    highlight && (
-      <p class="work-highlight">
-        <span class="work-highlight-label mono">難所・工夫</span>
-        {highlight}
-      </p>
-    )
-  }
+  <dl class="what-why">
+    <dt>何を</dt>
+    <dd>{data.summary}</dd>
+    {
+      data.why && (
+        <>
+          <dt>なぜ</dt>
+          <dd>{data.why}</dd>
+        </>
+      )
+    }
+  </dl>
   {data.notice && <p class="work-notice">{data.notice}</p>}
   {
     data.tech.length > 0 && (
@@ -107,21 +108,22 @@ const highlight = data.challenges[0];
     margin-top: -0.4rem;
   }
 
-  .work-summary {
-    color: var(--text-muted);
-    font-size: 0.95rem;
+  .what-why {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.3rem 0.6rem;
+    font-size: 0.92rem;
   }
 
-  .work-highlight {
-    font-size: 0.875rem;
-    border-left: 2px solid var(--border);
-    padding-left: 0.6rem;
-  }
-
-  .work-highlight-label {
-    display: block;
-    font-size: 0.72rem;
+  .what-why dt {
+    font-weight: 700;
+    font-size: 0.8rem;
     color: var(--accent);
+    padding-top: 0.1rem;
+  }
+
+  .what-why dd {
+    margin: 0;
   }
 
   .work-notice {

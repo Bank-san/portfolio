@@ -11,8 +11,10 @@ const works = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/works' }),
   schema: z.object({
     title: z.string(),
-    /** 一覧カードに出す1〜2文の説明 */
+    /** 「何を作ったか」。一覧カードと詳細ページの先頭に出す1〜2文 */
     summary: z.string(),
+    /** 「なぜ作ったか」。summary の次に出す短い1文 */
+    why: z.string().nullish(),
     /**
      * 実績の種類。
      * - personal: 個人の制作物
