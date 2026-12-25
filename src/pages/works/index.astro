@@ -4,70 +4,78 @@ import WorkRow from '../../components/WorkRow.astro';
 import KindBadge from '../../components/KindBadge.astro';
 import PageHead from '../../components/PageHead.astro';
 import SectionHead from '../../components/SectionHead.astro';
+import WorkIndex from '../../components/WorkIndex.astro';
+import { JOURNALS } from '../../data/journal';
+import { withBase } from '../../lib/url';
 import { countTech, getPublishedWorks, groupByKind, KIND_INFO } from '../../lib/works';
+import { workAnchor } from '../../lib/work-sections';
+import { SITE } from '../../site';
 
 const works = await getPublishedWorks();
 const groups = groupByKind(works);
 const tech = countTech(works);
-// 区分をまたいで通し番号を振る（業務で関わったものは行の形が違うので番号を付けない）
-let counter = 0;
-const numbered = groups.map((g) => ({
-  ...g,
-  items: g.works.map((work) => ({ work, index: g.kind === 'work' ? 0 : ++counter })),
-}));
+const journal = JOURNALS[0];
 ---
 
-<BaseLayout title="制作実績" description="Bank の制作実績の一覧です。個人の制作物、再制作デモ、業務で関わったものを区別して掲載しています。">
+<BaseLayout title="制作実績" description={`${SITE.name} の制作実績の一覧です。個人の制作物、再制作デモ、業務で関わったものを区別して掲載しています。`}>
   <PageHead label="works" title="制作実績">
     <p class="lead">
-      作品ごとに、何のためのものか・何ができるか・使用技術・技術的な難所と工夫・AI の使い方をまとめています。
+      作品ごとに、何のためのものか・何ができるか・技術的な難所と工夫・確認の方法・AI の使い方をまとめています。
     </p>
   </PageHead>
 
-  <section aria-labelledby="legend-heading" class="legend">
-    <h2 id="legend-heading" class="visually-hidden">掲載の区分</h2>
-    <dl>
-      {
-        groups.map((g) => (
-          <div>
-            <dt>
-              <KindBadge kind={g.kind} />
-              <span class="legend-count mono">{g.works.length} 件</span>
-            </dt>
-            <dd>{KIND_INFO[g.kind].description}</dd>
-          </div>
-        ))
-      }
-    </dl>
-  </section>
+  <nav class="works-index pixel-stage" aria-labelledby="works-index-heading">
+    <div class="works-index-head">
+      <h2 id="works-index-heading" class="works-index-title">全{works.length}作品の目次</h2>
+      <p class="works-index-note">作品を選ぶと紹介が開きます。</p>
+    </div>
+    <WorkIndex works={works} label={`全${works.length}作品`} listAnchors />
+  </nav>
+
+  <ul class="works-extra" aria-label="作品とあわせて読めるページ">
+    <li>
+      <a href={withBase(`/journal/${journal.id}/`)}>
+        <span class="works-extra-kicker mono">開発記</span>
+        <span class="works-extra-title">{journal.shortTitle}</span>
+        <span class="works-extra-text">ハックロムの開発を、作業を進めた順に振り返る読み物です。</span>
+      </a>
+    </li>
+    <li>
+      <a href={withBase('/design/')} class="works-extra--pop">
+        <span class="works-extra-kicker mono">デザイン</span>
+        <span class="works-extra-title">銀行員バージョンのGrokbot</span>
+        <span class="works-extra-text">イメージを伝えて生成AIが描いたイラストと、配色の比較です。作品数には含めていません。</span>
+      </a>
+    </li>
+  </ul>
 
   {
-    numbered.map((g, gi) => (
+    groups.map((g, gi) => (
       <section aria-labelledby={`group-${g.kind}`}>
         <SectionHead
           id={`group-${g.kind}`}
           index={String(gi + 1).padStart(2, '0')}
           label={KIND_INFO[g.kind].code}
-          title={KIND_INFO[g.kind].heading}
+          title={`${KIND_INFO[g.kind].heading}（${g.works.length}件）`}
         />
+        <p class="section-note group-note">{KIND_INFO[g.kind].description}</p>
         {g.kind === 'work' ? (
           <ul class="work-lines">
-            {g.items.map(({ work }) => (
-              <li>
-                <span class="work-lines-mark mono" aria-hidden="true">
-                  &gt;
-                </span>
-                <div>
-                  <h3 class="work-lines-title">{work.data.title}</h3>
-                  <p class="work-lines-text">{work.data.summary}</p>
-                </div>
+            {g.works.map((work) => (
+              <li id={workAnchor(work.id)}>
+                <p class="work-lines-meta">
+                  <KindBadge kind={work.data.kind} />
+                  <span class="overview-only">概要のみ・詳細ページはありません</span>
+                </p>
+                <h3 class="work-lines-title">{work.data.title}</h3>
+                <p class="work-lines-text">{work.data.summary}</p>
               </li>
             ))}
           </ul>
         ) : (
           <div class="work-list">
-            {g.items.map(({ work, index }) => (
-              <WorkRow work={work} index={index} />
+            {g.works.map((work) => (
+              <WorkRow work={work} />
             ))}
           </div>
         )}
@@ -99,45 +107,104 @@ const numbered = groups.map((g) => ({
 </BaseLayout>
 
 <style>
-  .legend dl {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
-    margin: 2rem 0 0;
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
+  /* ===== 全作品の目次（濃紺の舞台） ===== */
+  .works-index {
+    margin: 0 0 1.25rem;
+    padding: clamp(1rem, 3vw, 1.75rem) clamp(0.75rem, 3vw, 2rem) clamp(0.5rem, 2vw, 1rem);
   }
 
-  .legend dl > div {
-    padding: 1rem 1.15rem 1.1rem;
-    background: var(--surface);
-  }
-
-  .legend dt {
+  .works-index-head {
     display: flex;
-    gap: 0.6rem;
-    align-items: center;
-    margin-bottom: 0.45rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.75rem;
   }
 
-  .legend-count {
-    font-size: 0.78rem;
-    color: var(--text-muted);
+  .works-index-title {
+    margin: 0;
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    color: #ffffff;
   }
 
-  .legend dd {
+  .works-index-note {
     margin: 0;
     font-size: 0.86rem;
-    line-height: 1.75;
     color: var(--text-muted);
   }
 
-  @media (max-width: 52rem) {
-    .legend dl {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  /* ===== あわせて読めるページ ===== */
+  .works-extra {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 0.75rem;
+    list-style: none;
+    margin: 0 0 2rem;
+    padding: 0;
+  }
+
+  .works-extra li {
+    margin: 0;
+  }
+
+  .works-extra a {
+    display: grid;
+    gap: 0.2rem;
+    height: 100%;
+    padding: 0.9rem 1.1rem;
+    border-radius: 12px;
+    color: #f6f2ff;
+    background: linear-gradient(135deg, #0a1236, #1a1550 55%, #3b1f73);
+    box-shadow: 0 3px 0 #050a22;
+    text-decoration: none;
+  }
+
+  .works-extra a.works-extra--pop {
+    color: #081832;
+    background: #ffdd34;
+    border: 3px solid #081832;
+    box-shadow: 4px 4px 0 #081832;
+  }
+
+  .works-extra-kicker {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #ffd24a;
+  }
+
+  .works-extra--pop .works-extra-kicker {
+    color: #164bec;
+  }
+
+  .works-extra-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.2em;
+  }
+
+  .works-extra-text {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    opacity: 0.92;
+  }
+
+  .overview-only {
+    display: inline-block;
+    padding: 0 0.4rem;
+    border: 1px dashed var(--border-strong);
+    border-radius: 3px;
+    font-size: 0.72rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .group-note {
+    margin-top: -0.75rem;
+    max-width: var(--prose-width);
   }
 
   .work-list {
@@ -152,23 +219,27 @@ const numbered = groups.map((g) => ({
   }
 
   .work-lines li {
-    display: grid;
-    grid-template-columns: 3.25rem minmax(0, 1fr);
-    gap: 0 2rem;
     margin: 0;
-    padding: 1.15rem 0;
+    padding: 1.25rem 0 1.25rem 1.25rem;
     border-top: 1px solid var(--border);
+    border-left: 3px solid var(--warn-soft);
   }
 
-  .work-lines-mark {
-    color: var(--warn);
-    font-size: 0.9rem;
-    line-height: 1.7;
+  .work-lines li:target {
+    background: linear-gradient(90deg, var(--warn-soft), transparent 70%);
+  }
+
+  .work-lines-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    margin: 0 0 0.45rem;
   }
 
   .work-lines-title {
-    margin: 0 0 0.15rem;
-    font-size: 1rem;
+    margin: 0 0 0.2rem;
+    font-size: 1.02rem;
   }
 
   .work-lines-text {
@@ -177,25 +248,12 @@ const numbered = groups.map((g) => ({
     color: var(--text-muted);
   }
 
-  @media (max-width: 56rem) {
-    .work-lines li {
-      grid-template-columns: 2.5rem minmax(0, 1fr);
-    }
-  }
-
-  @media (max-width: 36rem) {
-    .work-lines li {
-      grid-template-columns: 1.25rem minmax(0, 1fr);
-      gap: 0 0.5rem;
-    }
-  }
-
   .stack-cloud {
     gap: 0.45rem;
   }
 
   .tech-count {
     margin-left: 0.35rem;
-    color: var(--accent);
+    color: var(--accent-strong);
   }
 </style>

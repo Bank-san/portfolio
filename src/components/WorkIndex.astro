@@ -1,0 +1,223 @@
+---
+/**
+ * 全作品の目次（ドット絵つき）。行をタップすると紹介が開き、そこから詳細ページへ進める。
+ * トップ（濃紺の見せ場の中）と制作実績の一覧で同じ部品を使う。
+ * listAnchors が true のときは「この作品の説明へ」で同じページ内の行（#work-…）へ移動する。
+ */
+import PixelSprite from './PixelSprite.astro';
+import { hasDetailPage, type Work } from '../lib/works';
+import { workAnchor } from '../lib/work-sections';
+import { spriteOf, SPRITE_TONES } from '../data/sprites';
+import { journalForWork } from '../data/journal';
+import { withBase } from '../lib/url';
+
+interface Props {
+  works: Work[];
+  label: string;
+  listAnchors?: boolean;
+}
+
+const { works, label, listAnchors = false } = Astro.props;
+const no = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<ol class="work-index" aria-label={label}>
+  {
+    works.map((w, i) => {
+      const sprite = spriteOf(w.id);
+      const detail = hasDetailPage(w);
+      const journal = journalForWork(w.id);
+      const name = w.data.shortTitle ?? w.data.title;
+      return (
+        <li style={`--a:${SPRITE_TONES[w.id] ?? 'var(--accent)'}`}>
+          <details class="work-index-item">
+            <summary>
+              <PixelSprite work={w.id} scale={2} class="work-index-ico" />
+              <span class="work-index-meta">
+                <small>
+                  <span class="mono">{no(i)}</span>
+                  {sprite.animal}
+                </small>
+                <span class="work-index-title">{name}</span>
+              </span>
+              <b class="work-index-toggle" aria-hidden="true" />
+            </summary>
+            <div class="work-index-body">
+              <p class="work-index-desc">{w.data.summary}</p>
+              <p class="work-index-motif">
+                {sprite.animal}・{sprite.motif}
+              </p>
+              <p class="work-index-links">
+                {detail ? (
+                  <a class="text-link text-link--arrow" href={withBase(`/works/${w.id}/`)}>
+                    詳細を見る<span class="visually-hidden">：{name}</span>
+                  </a>
+                ) : (
+                  !listAnchors && (
+                    <a class="text-link text-link--arrow" href={withBase(`/works/#${workAnchor(w.id)}`)}>
+                      一覧で概要を読む<span class="visually-hidden">：{name}</span>
+                    </a>
+                  )
+                )}
+                {journal && (
+                  <a class="text-link text-link--arrow" href={withBase(`/journal/${journal.id}/`)}>
+                    開発記を読む
+                  </a>
+                )}
+                {listAnchors && (
+                  <a class="text-link text-link--quiet" href={`#${workAnchor(w.id)}`}>
+                    このページの説明へ<span class="visually-hidden">：{name}</span>
+                  </a>
+                )}
+              </p>
+            </div>
+          </details>
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .work-index {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .work-index li {
+    margin: 0;
+  }
+
+  .work-index-item {
+    border-top: 1px solid var(--border);
+  }
+
+  .work-index li:last-child .work-index-item {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .work-index-item summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: clamp(0.7rem, 2.6vw, 1.75rem);
+    padding: clamp(0.5rem, 1.2vw, 0.85rem) clamp(0.15rem, 1vw, 0.85rem);
+    list-style: none;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .work-index-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .work-index-item summary:hover {
+    background: var(--bg-subtle);
+  }
+
+  .work-index-item summary:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .work-index-item[open] {
+    background: var(--surface);
+    border-top-color: var(--a);
+  }
+
+  /* 閉じているときは 64px（2倍）、開いたら 96px / 128px（3倍 / 4倍） */
+  :global(.work-index-ico) {
+    width: 64px;
+    height: 64px;
+  }
+
+  .work-index-item[open] :global(.work-index-ico) {
+    width: 96px;
+    height: 96px;
+  }
+
+  @media (min-width: 40rem) {
+    .work-index-item[open] :global(.work-index-ico) {
+      width: 128px;
+      height: 128px;
+    }
+  }
+
+  .work-index-meta {
+    display: block;
+    min-width: 0;
+  }
+
+  .work-index-meta small {
+    display: flex;
+    gap: 0.6em;
+    margin-bottom: 0.1rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .work-index-title {
+    display: block;
+    font-size: clamp(0.98rem, 2.2vw, 1.25rem);
+    font-weight: 750;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .work-index-toggle {
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 50%;
+    background: var(--bg-subtle);
+    color: var(--text);
+    font: 700 1rem/1 var(--font-mono);
+  }
+
+  .work-index-toggle::after {
+    content: '+';
+  }
+
+  .work-index-item[open] .work-index-toggle {
+    background: var(--a);
+    color: #061431;
+  }
+
+  .work-index-item[open] .work-index-toggle::after {
+    content: '−';
+  }
+
+  .work-index-body {
+    padding: 0 clamp(0.75rem, 2vw, 1.25rem) 1.1rem;
+  }
+
+  @media (min-width: 40rem) {
+    .work-index-body {
+      padding-left: calc(128px + clamp(0.7rem, 2.6vw, 1.75rem) + 0.85rem);
+    }
+  }
+
+  .work-index-desc {
+    max-width: 44rem;
+    margin: 0 0 0.5rem;
+    color: var(--text);
+    line-height: 1.8;
+  }
+
+  .work-index-motif {
+    margin: 0 0 0.6rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .work-index-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin: 0;
+  }
+</style>

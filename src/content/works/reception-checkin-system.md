@@ -1,5 +1,6 @@
 ---
 title: Checkin Desk — QR コードで入退館を記録する受付システム
+shortTitle: Checkin Desk（QR 受付）
 summary: 受付のタブレットに QR コードをかざすだけで、入館・退館・一時外出・戻りを記録し、保護者の LINE に通知する受付システムです。サーバーなしで全画面を試せる、架空データのデモモードがあります。
 why: 学童やキッズスペースのように子どもが自分で出入りする施設で、受付の記録と保護者への連絡を、子どもの操作だけで済ませるため。
 kind: personal
@@ -31,5 +32,11 @@ useCases:
   - 施設・教室・イベントの受付、入退室の記録
   - スプレッドシートと Google Apps Script を使った、自前のサーバーを用意しない小規模な業務システム
   - LINE など外部サービスへの通知連携
-source: https://github.com/Bank-san/checkin-desk
+# リポジトリは非公開。公開を承認したら sourcePublic を true にする
+sourcePublic: false
+sourceNote: 非公開（公開準備中）
+glance:
+  idea: 同じ QR コードを10秒以内に続けて読んでも、二重に記録しない
+  check: 状態遷移・連続読み取りの抑制・署名を単体テストで確認
+figure: qr-repeat
 ---

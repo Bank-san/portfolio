@@ -1,27 +1,33 @@
 /*
  * デザインの考え方
- * 「静かな技術仕様書」。紙のような地色にインクの文字、色は1色のアクセントだけ。
- * 端末らしさは、等幅のラベル・索引番号・罫線・プロンプト記号といった細部に限って使い、
- * 日本語の本文は読みやすいゴシック体で組む。外部フォント・画像は使わない。
+ * 「ゲーム画面の濃紺と、読みやすい本文」。ダークは濃紺の地にミントと金色、ライトは青みのある紙に紺の文字。
+ * ドット絵（32×32 の作品キャラクター）と発光台はトップと作品一覧の見せ場に限り、
+ * 本文のページは落ち着いた配色で読ませる。等幅のラベル・罫線は細部だけに使う。外部フォントは使わない。
  */
 
 /* ===== テーマ（ライト / ダーク） ===== */
 :root {
   color-scheme: light;
-  --bg: #f6f5f1;
-  --bg-subtle: #eeece6;
-  --surface: #fcfbf8;
+  --bg: #f4f7fc;
+  --bg-subtle: #e8eef8;
+  --surface: #fbfcff;
   --surface-raised: #ffffff;
-  --border: #dedad0;
-  --border-strong: #c4bfb2;
-  --text: #16181b;
-  --text-muted: #555a61;
-  --text-faint: #61666d;
-  --accent: #0a6a56;
-  --accent-strong: #074d3f;
-  --accent-soft: #e1eee8;
-  --accent-line: #9cc7b8;
-  --ok: #1a7f37;
+  --border: #d2dcec;
+  --border-strong: #a7b6d0;
+  --text: #071632;
+  --text-muted: #3a4966;
+  --text-faint: #4d5b76;
+  --accent: #1747d1;
+  --accent-strong: #0d2f99;
+  --accent-soft: #e2eafd;
+  --accent-line: #9db3ec;
+  --on-accent: #ffffff;
+  /* 見せ場の色（文字ではなく面や点に使う）。濃紺・ミント・金色 */
+  --stage: #06132c;
+  --mint: #35f9d8;
+  --gold: #ffda37;
+  /* 処理結果の「有効」。淡い緑の地（--ok-soft）の上でもコントラスト比 4.5:1 以上になる濃さ */
+  --ok: #166c31;
   --ok-soft: #e6f4ea;
   --warn: #855600;
   --warn-soft: #f6edd6;
@@ -30,8 +36,8 @@
   --info: #2f54a8;
   --info-soft: #e5ebf7;
   --focus: #1f6feb;
-  --grid-dot: rgba(22, 24, 27, 0.09);
-  --shadow: 0 1px 0 rgba(22, 24, 27, 0.04), 0 8px 24px -16px rgba(22, 24, 27, 0.18);
+  --grid-dot: rgba(7, 22, 50, 0.08);
+  --shadow: 0 1px 0 rgba(7, 22, 50, 0.05), 0 8px 24px -16px rgba(7, 22, 50, 0.22);
 
   --font-sans: system-ui, -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
     'Yu Gothic UI', Meiryo, sans-serif;
@@ -45,19 +51,23 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0d0f11;
-  --bg-subtle: #121519;
-  --surface: #14171b;
-  --surface-raised: #181c21;
-  --border: #252a30;
-  --border-strong: #353c44;
-  --text: #e6e8eb;
-  --text-muted: #a3aab3;
-  --text-faint: #8b929b;
-  --accent: #5ccfab;
-  --accent-strong: #8fe3c8;
-  --accent-soft: #0f2a21;
-  --accent-line: #2c6b57;
+  --bg: #06132c;
+  --bg-subtle: #091d40;
+  --surface: #0b2147;
+  --surface-raised: #102a5a;
+  --border: #23457e;
+  --border-strong: #3a62a3;
+  --text: #f5fbff;
+  --text-muted: #c3d4f2;
+  --text-faint: #a3b6da;
+  --accent: #35f9d8;
+  --accent-strong: #8afbe9;
+  --accent-soft: #0d2c55;
+  --accent-line: #2a7c8c;
+  --on-accent: #001b35;
+  --stage: #06132c;
+  --mint: #35f9d8;
+  --gold: #ffda37;
   --ok: #56d364;
   --ok-soft: #12261a;
   --warn: #e3b448;
@@ -66,40 +76,22 @@
   --danger-soft: #3a1614;
   --info: #93b1ff;
   --info-soft: #182140;
-  --focus: #58a6ff;
-  --grid-dot: rgba(230, 232, 235, 0.07);
-  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 28px -18px rgba(0, 0, 0, 0.7);
+  --focus: #ffda37;
+  --grid-dot: rgba(106, 181, 255, 0.09);
+  --shadow: 0 3px 0 #020c21, 0 10px 28px -18px rgba(0, 0, 0, 0.7);
 }
 
-/* JavaScript が無効な環境では OS の設定に従う */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    color-scheme: dark;
-    --bg: #0d0f11;
-    --bg-subtle: #121519;
-    --surface: #14171b;
-    --surface-raised: #181c21;
-    --border: #252a30;
-    --border-strong: #353c44;
-    --text: #e6e8eb;
-    --text-muted: #a3aab3;
-    --text-faint: #8b929b;
-    --accent: #5ccfab;
-    --accent-strong: #8fe3c8;
-    --accent-soft: #0f2a21;
-    --accent-line: #2c6b57;
-    --ok: #56d364;
-    --ok-soft: #12261a;
-    --warn: #e3b448;
-    --warn-soft: #2b2310;
-    --danger: #ff8a80;
-    --danger-soft: #3a1614;
-    --info: #93b1ff;
-    --info-soft: #182140;
-    --focus: #58a6ff;
-    --grid-dot: rgba(230, 232, 235, 0.07);
-    --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 28px -18px rgba(0, 0, 0, 0.7);
-  }
+/* テーマごとに出し分ける要素（ロゴの明るい背景用・暗い背景用など）。テーマの判定は上の配色と同じ条件 */
+.theme-dark-only {
+  display: none;
+}
+
+:root[data-theme='dark'] .theme-light-only {
+  display: none;
+}
+
+:root[data-theme='dark'] .theme-dark-only {
+  display: inline;
 }
 
 /* ===== ベース ===== */
@@ -112,7 +104,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--header-h) + 1rem);
+  /* 固定ヘッダーの実際の高さ（Header.astro のスクリプトが --header-offset に入れる）＋余白。
+     ページ内リンクの移動先と、Tab / Shift+Tab で移ったフォーカスがヘッダーの下に隠れないようにする */
+  scroll-padding-top: calc(var(--header-offset, var(--header-h)) + 1rem);
 }
 
 body {
@@ -432,7 +426,7 @@ main .page-head + * {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text-muted);
-  white-space: nowrap;
+  max-width: 100%;
 }
 
 .badge {
@@ -476,20 +470,15 @@ main .page-head + * {
 }
 
 .button--primary {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 .button--primary:hover {
   background: var(--accent-strong);
   border-color: var(--accent-strong);
-  color: var(--bg);
-}
-
-:root[data-theme='dark'] .button--primary:hover {
-  background: var(--accent);
-  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 .button:disabled {
@@ -503,7 +492,7 @@ main .page-head + * {
 }
 
 .arrow-link::after {
-  content: ' →';
+  content: ' →' / '';
   font-family: var(--font-mono);
 }
 
@@ -596,6 +585,50 @@ th.num {
   color: var(--text-muted);
 }
 
+/* 文中・カード末尾のリンク。色だけに頼らず、太字と下線でリンクだと分かるようにする */
+.text-link {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.38em;
+}
+
+.text-link:hover {
+  color: var(--accent-strong);
+  text-decoration-thickness: 3px;
+}
+
+.text-link--arrow::after {
+  content: ' →' / '';
+  font-family: var(--font-mono);
+}
+
+/* 同じ場所に2つ並ぶときの、2つ目以降のリンク */
+.text-link--quiet {
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration-color: var(--border-strong);
+}
+
+/* 「区分 / 話題」のような小さな見出し行 */
+.meta-line {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: var(--accent-strong);
+  word-break: auto-phrase;
+}
+
+.meta-line .sep {
+  margin: 0 0.55em;
+  font-weight: 400;
+  color: var(--text-faint);
+}
+
 /* ===== 実績の区分ラベル（色と記号の両方で区別し、色だけに頼らない） ===== */
 .kind {
   --kind-color: var(--accent);
@@ -641,7 +674,7 @@ th.num {
   font-size: 0.76rem;
   line-height: 1.6;
   color: var(--text-muted);
-  white-space: nowrap;
+  max-width: 100%;
 }
 
 .state::before {
@@ -687,4 +720,42 @@ th.num {
 .prompt {
   color: var(--accent);
   user-select: none;
+}
+
+/* ===== ドット絵（32×32 の整数倍で、ぼかさずに拡大） ===== */
+.pixel-sprite {
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+/* 濃紺の舞台。表示テーマにかかわらず濃い色の値で中身を描く（作品一覧の目次などで使う） */
+.pixel-stage {
+  --bg: #06132c;
+  --bg-subtle: #091d40;
+  --surface: #0b2147;
+  --surface-raised: #102a5a;
+  --border: #23457e;
+  --border-strong: #3a62a3;
+  --text: #f5fbff;
+  --text-muted: #c3d4f2;
+  --text-faint: #a3b6da;
+  --accent: #35f9d8;
+  --accent-strong: #8afbe9;
+  --accent-soft: #0d2c55;
+  --accent-line: #2a7c8c;
+  --on-accent: #001b35;
+  --focus: #ffda37;
+  position: relative;
+  isolation: isolate;
+  border-radius: 16px;
+  color: var(--text);
+  background: radial-gradient(ellipse 90% 50% at 84% 2%, #102858, #06132c 84%);
+  box-shadow: 0 4px 0 #020c21;
+}
+
+.pixel-stage a {
+  color: var(--accent);
 }

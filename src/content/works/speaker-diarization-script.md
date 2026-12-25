@@ -1,5 +1,6 @@
 ---
 title: 話者ラベル付きの日本語文字起こしスクリプト
+shortTitle: 話者ラベル付き文字起こし
 summary: 会議などの録音から、「誰が話したか」のラベルとタイムスタンプが付いた日本語の文字起こしを作るスクリプトです。処理はすべて手元の Mac で行い、音声をクラウドに送りません。
 why: 会議の録音を話者ごとに分かれた読みやすい記録にし、しかも音声を外部のサービスに出さずに済ませるため。
 kind: personal
@@ -29,5 +30,10 @@ useCases:
   - 会議・インタビュー・打ち合わせの議事録づくりの下準備
   - 音声データを外部に出せない場面での文字起こし
   - 既存の AI モデルを組み合わせて手元の PC で動かす処理の構築
-source: https://github.com/Bank-san/speaker-diarization-ja
+# リポジトリは非公開。公開を承認したら sourcePublic を true にする
+sourcePublic: false
+sourceNote: 非公開（公開準備中）
+glance:
+  idea: 文字起こしだけを Apple Silicon の GPU で動く mlx-whisper に置き換え、話者の割り当てと組み合わせる
+  check: 合成した架空の会話音声で、話者ラベル付きの出力が得られることを確認
 ---

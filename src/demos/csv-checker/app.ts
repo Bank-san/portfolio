@@ -13,6 +13,11 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const MAX_RENDERED_ROWS = 1000;
 
 type Filter = 'all' | 'valid' | 'duplicate' | 'error' | 'warning' | 'changed';
+const FILTERS: Filter[] = ['all', 'valid', 'duplicate', 'error', 'warning', 'changed'];
+
+function isFilter(value: string | null): value is Filter {
+  return value !== null && (FILTERS as string[]).includes(value);
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -102,12 +107,25 @@ export function initCsvChecker() {
   const fileInput = query<HTMLInputElement>('[data-input="file"]');
   const resetButton = query<HTMLButtonElement>('[data-action="reset"]');
   const dropZone = query<HTMLElement>('[data-drop-zone]');
+  const runLinks = query<HTMLElement>('[data-run-links]');
 
   let current: ProcessResult | null = null;
 
-  const setStatus = (message: string, isError = false) => {
-    status.textContent = message;
+  // 同じ文面をもう一度出したときも読み上げられるよう、いったん空にしてから書き込む
+  let statusTimer: number | undefined;
+  const setStatus = (message: string, isError = false, after?: () => void) => {
+    window.clearTimeout(statusTimer);
+    status.textContent = '';
     status.classList.toggle('is-error', isError);
+    statusTimer = window.setTimeout(() => {
+      status.textContent = message;
+      after?.();
+    }, 50);
+  };
+
+  const setFilter = (filter: Filter) => {
+    const input = document.querySelector<HTMLInputElement>(`input[name="row-filter"][value="${filter}"]`);
+    if (input) input.checked = true;
   };
 
   const currentFilter = (): Filter =>
@@ -206,13 +224,18 @@ export function initCsvChecker() {
     if (!result.ok) {
       current = null;
       results.hidden = true;
+      runLinks.hidden = true;
       resetButton.disabled = false;
       setStatus(`読み込めませんでした: ${result.message}`, true);
       return;
     }
     render(result, sourceLabel);
+    runLinks.hidden = false;
     setStatus(
-      `${result.counts.total} 件を処理しました（有効 ${result.counts.valid}・重複 ${result.counts.duplicate}・エラー ${result.counts.error}）。`,
+      `処理が完了しました。${result.counts.total} 件（有効 ${result.counts.valid}・重複 ${result.counts.duplicate}・エラー ${result.counts.error}）。`,
+      false,
+      // 完了の知らせと結果へのリンクが画面の外にあるときだけ、見える位置まで少し動かす（大きく飛ばさない）
+      () => runLinks.scrollIntoView({ block: 'nearest' }),
     );
   };
 
@@ -239,8 +262,8 @@ export function initCsvChecker() {
     byDate.replaceChildren();
     rowsBody.replaceChildren();
     rowsNote.textContent = '';
-    const all = document.querySelector<HTMLInputElement>('input[name="row-filter"][value="all"]');
-    if (all) all.checked = true;
+    setFilter('all');
+    runLinks.hidden = true;
     resetButton.disabled = true;
     setStatus('初期化しました。');
   };
@@ -263,6 +286,11 @@ export function initCsvChecker() {
         break;
       case 'export-report':
         if (current) download('applications-report.csv', buildReportCsv(current));
+        break;
+      case 'show-errors':
+        // リンク先（行ごとの判定）への移動はブラウザに任せ、表示する行だけエラーに絞る
+        setFilter('error');
+        renderRows();
         break;
     }
   });
@@ -289,4 +317,10 @@ export function initCsvChecker() {
     const file = event.dataTransfer?.files[0];
     if (file) void runFile(file);
   });
+
+  // トップの「申込CSVで試す」などから ?sample=1&filter=warning で開いたときは、サンプルを読み込んだ状態にする
+  const params = new URLSearchParams(location.search);
+  const filter = params.get('filter');
+  if (isFilter(filter)) setFilter(filter);
+  if (params.get('sample') === '1') runText(sampleCsv, 'サンプルCSV（架空データ）');
 }

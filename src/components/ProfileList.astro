@@ -1,6 +1,7 @@
 ---
 import type { ProfileItem } from '../data/profile';
-import { getPublishedWorks, hasDetailPage } from '../lib/works';
+import { getPublishedWorks, toLinkable } from '../lib/works';
+import { resolveLink } from '../lib/links';
 import { withBase } from '../lib/url';
 import { NAV } from '../site';
 
@@ -8,41 +9,38 @@ interface Props {
   items: ProfileItem[];
   headingLevel?: 'h2' | 'h3';
   linkLabel?: string;
+  /** 説明文を省き、見出しと根拠のリンクだけを並べる（トップ用） */
+  compact?: boolean;
 }
 
-const { items, headingLevel = 'h3', linkLabel = '根拠' } = Astro.props;
+const { items, headingLevel = 'h3', linkLabel = '根拠', compact = false } = Astro.props;
 const Heading = headingLevel;
-const works = await getPublishedWorks();
-
-// 作品のファイル名かサイト内のパスを、リンク先と表示名に変換する。存在しない値はビルドを止めて気づけるようにする
-const resolve = (key: string) => {
-  if (key.startsWith('/')) {
-    const nav = NAV.find((n) => n.href === key);
-    if (!nav) throw new Error(`profile: 不明なページ ${key}`);
-    return { href: withBase(key), label: nav.label };
-  }
-  const work = works.find((w) => w.id === key);
-  if (!work) throw new Error(`profile: 不明な作品 ${key}`);
-  return { href: hasDetailPage(work) ? withBase(`/works/${work.id}/`) : withBase('/works/'), label: work.data.title };
-};
+const works = (await getPublishedWorks()).map(toLinkable);
+// 作品・節・ページを解決する。存在しないものを書いた場合はビルドが止まる（src/lib/links.ts）
+const resolved = items.map((item) => ({
+  ...item,
+  links: item.links.map((key) => resolveLink(key, works, NAV)),
+}));
 ---
 
-<ul class="profile-list">
+<ul class:list={['profile-list', { 'profile-list--compact': compact }]}>
   {
-    items.map((item, i) => (
+    resolved.map((item, i) => (
       <li>
         <p class="profile-index mono" aria-hidden="true">
           {String(i + 1).padStart(2, '0')}
         </p>
         <div>
           <Heading class="profile-title">{item.title}</Heading>
-          <p class="profile-body">{item.body}</p>
+          {!compact && <p class="profile-body">{item.body}</p>}
           <p class="profile-links">
-            <span class="profile-label mono">{linkLabel}</span>
-            {item.links.map((key) => {
-              const link = resolve(key);
-              return <a href={link.href}>{link.label}</a>;
-            })}
+            <span class="profile-label">{linkLabel}</span>
+            {item.links.map((link) => (
+              <a href={withBase(link.path)}>
+                {link.label}
+                {link.section && <span class="profile-section">・{link.section}</span>}
+              </a>
+            ))}
           </p>
         </div>
       </li>
@@ -68,11 +66,15 @@ const resolve = (key: string) => {
 
   .profile-list li {
     display: grid;
-    grid-template-columns: 2.25rem minmax(0, 1fr);
+    grid-template-columns: 2rem minmax(0, 1fr);
     gap: 0 0.75rem;
     margin: 0;
     padding: 1.35rem 0 1.5rem;
     border-top: 1px solid var(--border);
+  }
+
+  .profile-list--compact li {
+    padding: 1rem 0 1.1rem;
   }
 
   .profile-index {
@@ -98,15 +100,23 @@ const resolve = (key: string) => {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.2rem 0.9rem;
+    gap: 0.2rem 1rem;
     margin: 0;
-    font-size: 0.82rem;
+    font-size: 0.86rem;
     line-height: 1.7;
   }
 
+  .profile-links a {
+    font-weight: 600;
+  }
+
+  .profile-section {
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
   .profile-label {
-    font-size: 0.7rem;
-    letter-spacing: 0.06em;
+    font-size: 0.76rem;
     color: var(--text-faint);
   }
 </style>

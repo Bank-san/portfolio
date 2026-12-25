@@ -1,0 +1,52 @@
+---
+/**
+ * 「Bank-san」のロゴ（金貨をくわえたワニ＋斜体の文字）。明るい背景用と暗い背景用の2枚を持ち、表示中のテーマに合う方だけを見せる。
+ * alt を空にすると装飾扱い（リンク側の aria-label で名前を読ませるとき用）。
+ */
+import { SITE } from '../site';
+import { withBase } from '../lib/url';
+
+interface Props {
+  alt?: string;
+  class?: string;
+  loading?: 'eager' | 'lazy';
+}
+
+const { alt = SITE.name, class: className, loading = 'eager' } = Astro.props;
+// 元の SVG の縦横（284 × 50）。幅・高さを指定して、読み込み前後で配置がずれないようにする
+const size = { width: 284, height: 50 };
+---
+
+<span class:list={['brand-logo', className]}>
+  <img
+    class="brand-logo-img theme-light-only"
+    src={withBase('/brand/bank-san-italic-on-light.svg')}
+    alt={alt}
+    {...size}
+    loading={loading}
+    decoding="async"
+  />
+  <img
+    class="brand-logo-img theme-dark-only"
+    src={withBase('/brand/bank-san-italic-on-dark.svg')}
+    alt={alt}
+    {...size}
+    loading={loading}
+    decoding="async"
+  />
+</span>
+
+<style>
+  .brand-logo {
+    display: inline-flex;
+    align-items: center;
+    line-height: 0;
+  }
+
+  /* 高さは呼び出し側で --logo-h を指定する。幅は縦横比から決まる */
+  .brand-logo-img {
+    width: auto;
+    height: var(--logo-h, 1.5rem);
+    max-width: none;
+  }
+</style>

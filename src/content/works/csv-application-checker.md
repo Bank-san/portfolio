@@ -1,5 +1,6 @@
 ---
 title: 申込CSV 整形・重複チェックツール
+shortTitle: 申込CSV 整形・重複チェック
 summary: 講座の申込データ（CSV）を読み込み、表記ゆれの整形、入力ミスの検出、重複申込の照合、コース別の集計をブラウザの中だけで行うツールです。
 kind: independent-demo
 notice: 業務経験を一般化した独立デモです（架空データ・新規コード）。実際の業務で作成・納品したものではありません。
@@ -32,6 +33,11 @@ useCases:
 aiUsage: 判定ルール（何をエラー・重複・要確認とするか）を先に文章で決め、実装と単体テストの作成をAI コーディングエージェントに任せました。テスト結果・画面・プルリクエストの差分を確認してから取り込む流れで進めています。
 demo: /demos/csv-checker/
 source: https://github.com/Bank-san/portfolio/tree/main/src/lib/applications
+sourcePublic: true
+glance:
+  idea: 氏名だけが一致する申込は別人かもしれないので、除外せず「要確認」にする
+  ideaIn: features
+  check: 同梱サンプルで「入力件数 = 有効 + 重複 + エラー」になることを単体テストで確認
 ---
 
 ## 技術的なポイント

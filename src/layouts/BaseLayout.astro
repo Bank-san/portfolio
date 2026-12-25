@@ -16,7 +16,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,19 +29,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="ja_JP" />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f1216" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#06132c" />
     <script is:inline>
       // 描画前にテーマを決めて、ライト/ダークの切り替わり（ちらつき）を防ぐ
       (function () {
-        var pref = 'system';
+        var pref = 'dark';
         try {
           var stored = localStorage.getItem('theme');
           if (stored === 'light' || stored === 'dark') pref = stored;
         } catch (e) {}
-        var dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        document.documentElement.dataset.themePref = pref;
+        document.documentElement.dataset.theme = pref;
+        document.querySelector('meta[name="theme-color"]').content = pref === 'light' ? '#f4f7fc' : '#06132c';
       })();
     </script>
   </head>

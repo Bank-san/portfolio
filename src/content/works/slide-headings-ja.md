@@ -1,5 +1,6 @@
 ---
 title: 日本語資料の見出しを「説明型」にする AI エージェント用スキル
+shortTitle: 見出しを説明型にするスキル
 summary: Claude Code と Codex で使えるスキルです。スライドや Web 資料の見出しを、キャッチコピー調ではなく、見出しだけで各ページの内容と資料の流れが分かる形に作成・校正させます。
 why: AI エージェントが作る・直す資料の見出しを、見出しだけで内容が分かる形にそろえるため。
 kind: personal
@@ -26,4 +27,9 @@ useCases:
   - AI に作らせたスライドの校正工程への組み込み
   - 文章や表記のルールを AI エージェントに守らせる仕組みづくり
 source: https://github.com/Bank-san/slide-headings-ja
+sourcePublic: true
+glance:
+  idea: 本文にない結論・数値を足さず、分からないときは確認事項として返させる
+  check: 「見出しだけを読んで流れが分かるか」など、エージェント自身が確かめられる判定基準を入れた
+  checkIn: challenges
 ---

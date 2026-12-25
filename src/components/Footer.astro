@@ -1,4 +1,5 @@
 ---
+import BrandLogo from './BrandLogo.astro';
 import { NAV, SITE } from '../site';
 import { withBase } from '../lib/url';
 const year = new Date().getFullYear();
@@ -8,8 +9,7 @@ const year = new Date().getFullYear();
   <div class="container footer-grid">
     <div class="footer-brand">
       <p class="footer-name">
-        <span class="brand-mark" aria-hidden="true">&gt;_</span>
-        <span>{SITE.name}</span>
+        <BrandLogo class="footer-logo" loading="lazy" />
         <span class="footer-sub mono">/ portfolio</span>
       </p>
       <p class="footer-desc">作ってきたものを、目的・仕組み・技術的な難所・AI の使い方とあわせて記録しています。</p>
@@ -76,16 +76,8 @@ const year = new Date().getFullYear();
     font-size: 1rem;
   }
 
-  .brand-mark {
-    display: inline-grid;
-    place-items: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    border-radius: 4px;
-    background: var(--text);
-    color: var(--bg-subtle);
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
+  .footer-name :global(.footer-logo) {
+    --logo-h: 1.4rem;
   }
 
   .footer-sub {

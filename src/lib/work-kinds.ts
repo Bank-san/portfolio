@@ -45,3 +45,11 @@ export function countTech(works: WorkLike[]): { name: string; count: number }[] 
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ja'));
 }
+
+/**
+ * 区分の順に並べ直した1本の並び（一覧・前後の作品・目次で共通に使う）。
+ * 区分の中は元の並び順を保つ。ページによって作品の順番が変わらないようにするため
+ */
+export function orderByKind<T extends WorkLike>(works: T[]): T[] {
+  return groupByKind(works).flatMap((g) => g.works);
+}

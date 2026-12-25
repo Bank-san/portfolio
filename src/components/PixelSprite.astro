@@ -1,0 +1,30 @@
+---
+/**
+ * 作品のドット絵（32×32）。scale は整数倍（1〜8）。大きさを画面幅で変えたいときは
+ * class を付けて CSS で 32 の倍数の幅・高さを指定する（小数倍にしない）。
+ */
+import { spriteOf } from '../data/sprites';
+import { withBase } from '../lib/url';
+
+interface Props {
+  work: string;
+  scale?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  alt?: string;
+  class?: string;
+  loading?: 'eager' | 'lazy';
+}
+
+const { work, scale = 2, alt = '', class: className, loading = 'lazy' } = Astro.props;
+const sprite = spriteOf(work);
+const size = 32 * scale;
+---
+
+<img
+  class:list={['pixel-sprite', className]}
+  src={withBase(`/sprites/${sprite.file}`)}
+  width={size}
+  height={size}
+  alt={alt}
+  loading={loading}
+  decoding="async"
+/>
