@@ -1,0 +1,18 @@
+---
+// 32px の原画と、輪郭・奥の胴体まで描いた完成済みの2コマを交換する。
+import { withBase } from '../lib/url';
+import { spriteOf } from '../data/sprites';
+interface Props { work: string }
+const { work } = Astro.props;
+const crab = work === 'gbc-romhack-toolchain';
+const file = spriteOf(work).file;
+const frames = crab ? '01-hermit-crab-grip' : '02-hamster-catch';
+---
+<span class:list={['pixel-sprite', 'feat-sprite', 'powered-sprite']} aria-hidden="true">
+  <img class="sprite-rest" src={withBase(`/sprites/${file}`)} width="256" height="256" alt="" decoding="async" />
+  <img class="sprite-frame sprite-frame-one" src={withBase(`/sprites/${frames}-1.svg`)} width="256" height="256" alt="" decoding="async" />
+  <img class="sprite-frame sprite-frame-two" src={withBase(`/sprites/${frames}-2.svg`)} width="256" height="256" alt="" decoding="async" />
+  <svg class="sprite-ping" viewBox="0 0 32 32" shape-rendering="crispEdges">
+    <path fill="#ffda37" d="M27 7h1v2h-1zM29 9h2v1h-2zM29 5h1v1h-1z" />
+  </svg>
+</span>

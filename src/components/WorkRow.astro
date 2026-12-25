@@ -1,0 +1,273 @@
+---
+import KindBadge from './KindBadge.astro';
+import { hasDetailPage, type Work } from '../lib/works';
+import { sourceInfo, workAnchor } from '../lib/work-sections';
+import { withBase } from '../lib/url';
+import PixelSprite from './PixelSprite.astro';
+import { journalForWork } from '../data/journal';
+
+interface Props {
+  work: Work;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { work, headingLevel = 'h3' } = Astro.props;
+const { data } = work;
+const Heading = headingLevel;
+const linked = hasDetailPage(work);
+const href = withBase(`/works/${work.id}/`);
+const live = data.status?.startsWith('公開中') ?? false;
+const source = sourceInfo(data);
+const journal = journalForWork(work.id);
+---
+
+<article class:list={['work-row', `work-row--${data.kind}`]} id={workAnchor(work.id)}>
+
+  <div class="work-main">
+    <PixelSprite work={work.id} scale={2} class="work-row-sprite" />
+    <p class="work-meta">
+      <KindBadge kind={data.kind} />
+      {data.status && <span class:list={['state', { 'state--live': live }]}>{data.status}</span>}
+    </p>
+    <Heading class="work-title">
+      {linked ? <a href={href}>{data.title}</a> : data.title}
+    </Heading>
+    <dl class="what-why">
+      <dt>何を</dt>
+      <dd>{data.summary}</dd>
+      {
+        data.why && (
+          <>
+            <dt>なぜ</dt>
+            <dd>{data.why}</dd>
+          </>
+        )
+      }
+    </dl>
+    {data.notice && <p class="work-notice">{data.notice}</p>}
+  </div>
+
+  <div class="work-side">
+    {
+      data.tech.length > 0 && (
+        <>
+          <p class="side-label mono">stack</p>
+          <ul class="tag-list" aria-label="使用技術">
+            {data.tech.map((t) => (
+              <li>
+                <span class="tag">{t}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+    <p class="work-links">
+      {
+        linked && (
+          <a class="arrow-link" href={href}>
+            詳細<span class="visually-hidden">：{data.shortTitle ?? data.title}</span>
+          </a>
+        )
+      }
+      {journal && <a class="arrow-link" href={withBase(`/journal/${journal.id}/`)}>開発記を読む</a>}
+      {data.demo && <a class="arrow-link" href={withBase(data.demo)}>デモを操作する</a>}
+      {source.kind === 'public' && <a class="arrow-link" href={source.url}>ソース</a>}
+      {source.kind === 'private' && <span class="source-note">ソース：{source.label}</span>}
+    </p>
+  </div>
+</article>
+
+<style>
+  .work-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 16.5rem);
+    gap: 0.5rem 2.5rem;
+    padding: 1.75rem 0 1.75rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* 区分の色の縦線（区分名は KindBadge の文字でも示す） */
+  .work-row::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.95rem;
+    width: 3px;
+    height: 1.4rem;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  .work-row--independent-demo::before {
+    background: var(--info);
+  }
+
+  .work-row--work::before {
+    background: var(--warn);
+  }
+
+  .work-row > * {
+    margin: 0;
+  }
+
+  /* 詳細ページの「一覧のこの作品へ」から戻ったとき、どの行か分かるようにする */
+  .work-row:target {
+    background: linear-gradient(90deg, var(--accent-soft), transparent 70%);
+  }
+
+  .work-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.85rem;
+    margin: 0 0 0.5rem;
+  }
+
+  .work-title {
+    margin: 0 0 0.85rem;
+    font-size: clamp(1.1rem, 1.8vw, 1.25rem);
+    line-height: 1.5;
+  }
+
+  .work-title a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent-line);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.3em;
+  }
+
+  .work-title a:hover {
+    color: var(--accent-strong);
+    text-decoration-color: var(--accent);
+  }
+
+  .what-why {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.35rem 0.9rem;
+    margin: 0;
+    max-width: var(--prose-width);
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  .what-why dt {
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 2.35;
+    color: var(--text-faint);
+  }
+
+  .what-why dd {
+    margin: 0;
+  }
+
+  .what-why dd:last-of-type {
+    color: var(--text-muted);
+  }
+
+  .work-notice {
+    margin-top: 0.85rem;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--info);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    max-width: var(--prose-width);
+  }
+
+  .work-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding-top: 0.2rem;
+  }
+
+  .work-side > * {
+    margin: 0;
+  }
+
+  .side-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+  }
+
+  .work-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+  }
+
+  .source-note {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 56rem) {
+    .work-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .work-side {
+      padding-top: 0.6rem;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .work-row {
+      padding: 1.5rem 0 1.5rem 1rem;
+    }
+
+    .what-why {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0 0;
+    }
+
+    .what-why dt {
+      line-height: 1.8;
+    }
+
+    .what-why dd + dt {
+      margin-top: 0.5rem;
+    }
+  }
+
+  /* ドット絵は左の列に置く（狭い画面では見出しの上） */
+  .work-main {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    column-gap: 1rem;
+    align-content: start;
+  }
+
+  .work-main > :not(.work-row-sprite) {
+    grid-column: 2;
+  }
+
+  :global(.work-row-sprite) {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    width: 64px;
+    height: 64px;
+  }
+
+  @media (max-width: 30rem) {
+    .work-main {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .work-main > :not(.work-row-sprite) {
+      grid-column: 1;
+    }
+
+    :global(.work-row-sprite) {
+      grid-row: auto;
+      margin-bottom: 0.5rem;
+    }
+  }
+</style>

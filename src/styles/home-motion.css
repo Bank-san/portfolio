@@ -1,0 +1,113 @@
+/* 電源投入 → 2台の応答 → 選択。起動は一度、操作への応答も有限回だけ。 */
+.stage { --signal-duration: 580ms; }
+.power-signal { stroke-dasharray: 10 90; stroke-dashoffset: 10; opacity: 0; }
+.stage.is-booting .stage-wires .power-signal { animation: circuit-signal var(--signal-duration) 650ms cubic-bezier(.35,0,.2,1) both; }
+.stage.is-booting .stage-wires .power-signal--cyan { animation-delay: 710ms; }
+.power-bridge { position: relative; flex: 1; height: 10px; margin: 0 14px; color: #35f9d8; }
+.power-bridge::before { content: ''; position: absolute; inset: 4px 0; background: #23457e; }
+.power-bridge::after { content: ''; position: absolute; top: 1px; width: 100%; height: 6px; background: linear-gradient(currentColor,currentColor) left center / 6px 6px no-repeat; opacity: 0; }
+.stage.is-booting .power-bridge::after { animation: bridge-signal 340ms 900ms both; }
+.terminal-trace { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.terminal-trace .trace-rail { stroke: var(--tone); opacity: .25; }
+.terminal-trace .power-signal { stroke: var(--tone); stroke-width: 2; }
+.feat.is-playing .terminal-trace .power-signal { animation: circuit-signal 620ms ease-out both; }
+.powered-sprite { display: block; overflow: visible; image-rendering: pixelated; }
+.powered-sprite img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.sprite-frame, .sprite-ping { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.feat.is-playing .sprite-rest { animation: sprite-rest 800ms 140ms steps(1,end) both; }
+.feat.is-playing .sprite-frame-one { animation: sprite-one 800ms 140ms steps(1,end) both; }
+.feat.is-playing .sprite-frame-two { animation: sprite-two 800ms 140ms steps(1,end) both; }
+.feat.is-playing .sprite-ping { animation: terminal-ping 400ms 300ms steps(1,end) both; }
+.feat-art { -webkit-tap-highlight-color: #35f9d825; }
+.feat-art:active { background-color: #153a63; }
+.feat.is-playing .feat-platform { animation: platform-lock 560ms ease-out both; }
+.stage-panel.is-switching { animation: panel-connect 260ms ease-out; }
+.feat-explain { animation: panel-connect 220ms ease-out; }
+.stage.is-intro .power-bridge::after { animation: none; }
+.stage.is-booting.is-intro .socket-impact { animation: none; }
+.stage.is-booting.is-intro .stage-wires .power-signal--cyan { animation: none; }
+.feat.is-greeted .feat-face { border-color: var(--tone); }
+
+/* 静止時は装着済み。有限のアニメーションを外せば、そのまま完成形に戻る。 */
+.boot-module { position: absolute; top: 1.25rem; right: 2rem; width: 192px; height: 192px; z-index: 1; }
+.boot-cartridge { display: block; width: 100%; height: 100%; overflow: visible; }
+.boot-replay { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; touch-action: manipulation; }
+.boot-replay[hidden] { display: none; }
+.boot-replay:hover { background: #35f9d80a; }
+.boot-replay::after { content: '↻'; position: absolute; top: 0; right: -2px; color: var(--text-faint); font: 16px/1 system-ui; opacity: 0; transition: opacity 120ms; }
+.boot-replay:hover::after, .boot-replay:focus-visible::after { opacity: .8; }
+@media (hover: none) { .boot-replay::after { opacity: .6; } }
+.boot-replay[aria-disabled='true']::after { opacity: 0; }
+.boot-replay:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+.boot-replay:disabled { cursor: default; }
+.socket-flare, .socket-impact { opacity: 0; }
+.socket-flow { stroke-dasharray: 18 82; stroke-dashoffset: 18; opacity: 0; }
+.stage.is-booting .socket-flow { animation: circuit-signal 480ms 630ms ease-out both; }
+.stage.is-booting .socket-flow--cyan { animation-delay: 670ms; }
+.stage.is-booting .cartridge-body { animation: insert-cartridge 1200ms steps(1,end) both; }
+.stage.is-booting .socket-flare { animation: socket-connect 360ms 610ms ease-out both; transform-origin: 16px 23px; }
+.stage.is-booting .socket-impact { animation: terminal-ping 240ms 600ms steps(1,end) both; }
+.stage.is-booting .socket-led { animation: socket-ready 1000ms steps(1,end) both; }
+@media (max-width: 60rem) { .boot-module { right: 1.25rem; width: 160px; height: 160px; } }
+@media (max-width: 44rem) { .boot-module { right: 1rem; top: 1rem; width: 96px; height: 96px; } }
+@media (max-width: 22.5rem) { .boot-module { right: .75rem; top: 1rem; width: 64px; height: 64px; } }
+
+@keyframes insert-cartridge {
+  0% { transform: translateY(-6px); }
+  18%,36% { transform: translateY(-7px); }
+  43% { transform: translateY(-4px); }
+  49% { transform: translateY(1px); }
+  56% { transform: translateY(-1px); }
+  64%,100% { transform: translateY(0); }
+}
+@keyframes socket-connect {
+  0% { opacity: 0; transform: scaleX(.35); }
+  16% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1.25); }
+}
+@keyframes socket-ready {
+  0% { opacity: .22; }
+  62%,100% { opacity: 1; }
+}
+
+@keyframes sprite-rest {
+  0%,88%,100% { opacity: 1; }
+  12% { opacity: 0; }
+}
+@keyframes sprite-one {
+  0%,28%,88%,100% { opacity: 0; }
+  12%,64% { opacity: 1; }
+}
+@keyframes sprite-two {
+  0%,64%,100% { opacity: 0; }
+  28% { opacity: 1; }
+}
+
+@keyframes circuit-signal {
+  0% { opacity: 0; stroke-dashoffset: 10; }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; stroke-dashoffset: -100; }
+}
+@keyframes bridge-signal {
+  0% { background-position: left center; opacity: 0; }
+  12%,85% { opacity: 1; }
+  100% { background-position: right center; opacity: 0; }
+}
+@keyframes terminal-ping {
+  0%,100% { opacity: 0; }
+  10%,72% { opacity: 1; }
+}
+@keyframes platform-lock {
+  0% { opacity: .2; transform: scale(.65); }
+  44% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: .66; transform: scale(1); }
+}
+@keyframes panel-connect {
+  from { clip-path: inset(0 0 0 6px); }
+  to { clip-path: inset(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage *, .stage *::before, .stage *::after { animation: none !important; transition: none !important; }
+  .boot-replay { display: none; }
+}

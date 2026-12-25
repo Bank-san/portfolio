@@ -1,4 +1,5 @@
 ---
+import PageHead from '../../components/PageHead.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { withBase } from '../../lib/url';
 import { COURSES, FIELDS, MAX_PEOPLE } from '../../lib/applications/schema';
@@ -12,15 +13,17 @@ import { COURSES, FIELDS, MAX_PEOPLE } from '../../lib/applications/schema';
     <a href={withBase('/demos/')}>デモ</a> / <span aria-current="page">申込CSV 整形・重複チェック</span>
   </nav>
 
-  <h1>申込CSV 整形・重複チェック</h1>
-  <p class="lead">
-    講座の申込データ（CSV）を読み込み、表記をそろえ、入力ミスと重複申込を見つけて集計します。結果は理由つきで表示され、整形済みのデータを CSV で書き出せます。
-  </p>
+  <PageHead label="demo / csv-checker" title="申込CSV 整形・重複チェック">
+    <p class="lead">
+      講座の申込データ（CSV）を読み込み、表記をそろえ、入力ミスと重複申込を見つけて集計します。結果は理由つきで表示され、整形済みのデータを CSV で書き出せます。
+    </p>
+  </PageHead>
 
   <div class="notice">
     <p>
       <strong>データはブラウザの外へ送信されません。</strong>読み込んだファイルはこのページの中だけで処理し、ページを閉じると消えます。サンプルの氏名・メールアドレス・電話番号はすべて架空のものです。
     </p>
+    <p>業務経験を一般化し、新しいコードで作り直した再制作デモです。実際の業務で作成・納品したものではありません。</p>
   </div>
 
   <section class="card panel" aria-labelledby="input-heading" data-drop-zone>
@@ -31,11 +34,18 @@ import { COURSES, FIELDS, MAX_PEOPLE } from '../../lib/applications/schema';
         <input type="file" accept=".csv,text/csv" data-input="file" class="visually-hidden" />
         CSVファイルを選択
       </label>
+    </div>
+    <!-- 実行ボタンの直下に、完了の知らせと結果へのリンクを出す -->
+    <p class="status" data-status role="status" aria-live="polite"></p>
+    <p class="run-links" data-run-links hidden>
+      <a class="text-link text-link--down" href="#summary-heading">結果の概要へ</a>
+      <a class="text-link text-link--down text-link--quiet" href="#rows-heading">行ごとの判定へ</a>
+    </p>
+    <div class="controls controls--sub">
       <button type="button" class="button" data-action="download-sample">サンプルCSVをダウンロード</button>
       <button type="button" class="button" data-action="reset" disabled>初期化</button>
     </div>
     <p class="drop-hint small muted">この枠に CSV ファイルをドラッグ＆ドロップしても読み込めます（UTF-8 / Shift_JIS、5MB まで）。</p>
-    <p class="status" data-status role="status" aria-live="polite"></p>
   </section>
 
   <div data-results hidden>
@@ -43,6 +53,10 @@ import { COURSES, FIELDS, MAX_PEOPLE } from '../../lib/applications/schema';
       <h2 id="summary-heading">2. 結果の概要</h2>
       <ul class="stats" data-stats></ul>
       <ul class="small muted" data-notes></ul>
+      <p class="jump-links">
+        <a class="text-link text-link--down" href="#rows-heading" data-action="show-errors">エラーの行を見る</a>
+        <a class="text-link text-link--down text-link--quiet" href="#export-heading">書き出しへ</a>
+      </p>
     </section>
 
     <section aria-labelledby="aggregate-heading">
@@ -100,6 +114,9 @@ import { COURSES, FIELDS, MAX_PEOPLE } from '../../lib/applications/schema';
         </table>
       </div>
       <p class="small muted" data-rows-note></p>
+      <p class="jump-links">
+        <a class="text-link text-link--down text-link--quiet" href="#export-heading">書き出しへ</a>
+      </p>
     </section>
 
     <section aria-labelledby="export-heading">
@@ -124,7 +141,7 @@ import { COURSES, FIELDS, MAX_PEOPLE } from '../../lib/applications/schema';
         <li>結果の概要で、入力件数と「有効・重複・エラー」の件数を確認します（合計は入力件数と一致します）。</li>
         <li>行ごとの判定で、理由と整形前後の値を確認します。絞り込みで「エラー」だけを表示することもできます。</li>
         <li>必要に応じて、整形済みCSV や判定結果CSV を書き出します。</li>
-        <li>「初期化」で読み込んだデータを消去します。</li>
+        <li>「初期化」で読み込んだデータを消去します。別のファイルを選ぶか、もう一度「サンプルCSVで試す」を押すと、結果を作り直します。</li>
       </ol>
     </details>
     <details>
@@ -186,6 +203,10 @@ import { COURSES, FIELDS, MAX_PEOPLE } from '../../lib/applications/schema';
     gap: 0.6rem;
   }
 
+  .controls--sub {
+    margin-top: 0.9rem;
+  }
+
   .file-button:focus-within {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
@@ -208,8 +229,25 @@ import { COURSES, FIELDS, MAX_PEOPLE } from '../../lib/applications/schema';
     font-weight: 600;
   }
 
-  .status:empty {
+  .run-links,
+  .jump-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin: 0.6rem 0 0;
+  }
+
+  .run-links[hidden] {
     display: none;
+  }
+
+  .jump-links {
+    margin: 0.25rem 0 1rem;
+  }
+
+  .text-link--down::after {
+    content: ' ↓' / '';
+    font-family: var(--font-mono);
   }
 
   :global(.status.is-error) {

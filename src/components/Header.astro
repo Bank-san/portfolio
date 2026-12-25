@@ -1,4 +1,5 @@
 ---
+import BrandLogo from './BrandLogo.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { NAV, SITE } from '../site';
 import { stripBase, withBase } from '../lib/url';
@@ -8,119 +9,376 @@ const isCurrent = (href: string) => {
   const target = stripBase(withBase(href));
   return target === '/' ? current === '/' : current === target || current.startsWith(`${target}/`);
 };
+
+// 幅の狭い画面でも導線を残し、入りきらない項目はメニューへ。
+const inline = NAV.filter((n) => n.place === 'main' || n.place === 'wide');
+const more = NAV.filter((n) => n.place === 'more' || n.place === 'wide' || n.href === '/capabilities/');
+const currentInMore = NAV.find((n) => n.place === 'more' && isCurrent(n.href));
 ---
 
-<header class="site-header">
+<header class="site-header" data-site-header>
   <div class="container header-inner">
-    <a class="brand" href={withBase('/')}>
-      <span class="brand-mark" aria-hidden="true">B</span>
-      <span>{SITE.name}</span>
-      <span class="brand-sub">Portfolio</span>
+    <a class="brand" href={withBase('/')} aria-label={`${SITE.name} ポートフォリオ トップへ`}>
+      <BrandLogo alt="" class="brand-logo-header" />
+      <span class="brand-sub" aria-hidden="true">/ portfolio</span>
     </a>
-    <ThemeToggle />
+    <nav class="site-nav" aria-label="メインメニュー">
+      <ul class="nav-inline">
+        {
+          inline.map((item) => (
+            <li class:list={{ 'nav-wide': item.place === 'wide' }}>
+              <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.short}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <details class="nav-more" data-nav-more>
+        <summary class:list={{ 'is-current': Boolean(currentInMore) }} aria-label="メニューを開く" aria-controls="nav-more-panel">
+          <span class="visually-hidden">メニュー</span>
+          {currentInMore && <span class="visually-hidden">（現在のページ: {currentInMore.label}）</span>}
+          <span class="more-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="nav-more-panel" id="nav-more-panel">
+          <ul>
+            {
+              more.map((item) => (
+                <li class:list={{ 'nav-narrow': item.place === 'wide', 'nav-compact': item.href === '/capabilities/' }}>
+                  <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                    {item.short}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </details>
+    </nav>
+    <div class="header-tools">
+      <ThemeToggle />
+    </div>
   </div>
-  <nav class="container site-nav" aria-label="メインメニュー">
-    <ul>
-      {
-        NAV.map((item) => (
-          <li>
-            <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-              {item.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
 </header>
+
+<script>
+  // 固定ヘッダーの実際の高さを CSS 変数に入れ、ページ内リンクの移動先やフォーカスがヘッダーの下に隠れないようにする
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const root = document.documentElement;
+  if (header) {
+    const update = () => {
+      // 文字を大きくしてヘッダーが画面の2割を超えるときは固定をやめ、本文の表示領域を確保する
+      header.classList.remove('is-static');
+      header.classList.toggle('is-static', header.getBoundingClientRect().height > innerHeight * 0.2);
+      const position = getComputedStyle(header).position;
+      const height = position === 'sticky' || position === 'fixed' ? header.getBoundingClientRect().height : 0;
+      root.style.setProperty('--header-offset', `${Math.ceil(height)}px`);
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(update).observe(header);
+    addEventListener('resize', update);
+    update();
+  }
+
+  // Escape はボタンへ戻す。外側のクリックや、フォーカスが外に出たときも閉じる。
+  const more = document.querySelector<HTMLDetailsElement>('[data-nav-more]');
+  const summary = more?.querySelector('summary');
+  if (more && summary) {
+    let returnOnOutside = false;
+    const sync = () => {
+      summary.setAttribute('aria-expanded', String(more.open));
+      summary.setAttribute('aria-label', more.open ? 'メニューを閉じる' : 'メニューを開く');
+    };
+    more.addEventListener('toggle', sync);
+    sync();
+    document.addEventListener('pointerdown', (event) => {
+      returnOnOutside = more.open && !more.contains(event.target as Node) && more.contains(document.activeElement);
+    }, { passive: true });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && more.open) {
+        more.open = false;
+        summary.focus();
+      }
+    });
+    document.addEventListener('click', (event) => {
+      if (more.open && !more.contains(event.target as Node)) {
+        const restore = more.contains(document.activeElement) || (returnOnOutside && document.activeElement === document.body);
+        more.open = false;
+        if (restore) summary.focus({ preventScroll: true });
+      }
+    });
+    more.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget as Node | null;
+      if (more.open && next && !more.contains(next)) more.open = false;
+    });
+  }
+</script>
 
 <style>
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     border-bottom: 1px solid var(--border);
-    background: var(--bg);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
   }
 
+  /* 高さの低い画面（横向きのスマホや大きな拡大表示）では固定しない。本文の表示領域を確保する */
+  @media (max-height: 30rem) {
+    .site-header {
+      position: relative;
+    }
+  }
+
+  .site-header.is-static {
+    position: relative;
+  }
+
+  /* 項目が入りきらないときは横にはみ出さず、次の行に折り返す */
   .header-inner {
+    position: relative;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-top: 0.9rem;
-    padding-bottom: 0.4rem;
+    gap: 0 1.25rem;
+    min-height: var(--header-h);
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
   }
 
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    font-weight: 700;
-    font-size: 1.1rem;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    margin-right: auto;
+    padding: 0.25rem 0;
     color: var(--text);
     text-decoration: none;
+    white-space: nowrap;
   }
 
-  .brand-mark {
-    display: inline-grid;
-    place-items: center;
-    width: 1.9rem;
-    height: 1.9rem;
-    border-radius: 6px;
-    background: var(--accent);
-    color: var(--bg);
-    font-family: var(--font-mono);
+  .brand:hover {
+    color: var(--text);
+  }
+
+  /* ロゴの高さ。幅は縦横比（約 5.7 : 1）から決まる */
+  .brand :global(.brand-logo-header) {
+    --logo-h: 1.6rem;
   }
 
   .brand-sub {
-    font-weight: 400;
-    font-size: 0.85rem;
-    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-faint);
   }
 
-  .site-nav ul {
+  .site-nav {
     display: flex;
-    gap: 0.25rem;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0 0.15rem;
+    min-width: 0;
+  }
+
+  .nav-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.15rem;
     list-style: none;
     margin: 0;
-    padding: 0 0 0.25rem;
-    overflow-x: auto;
-    scrollbar-width: thin;
+    padding: 0;
   }
 
   .site-nav li {
     margin: 0;
-    flex: none;
   }
 
-  .site-nav a {
+  .site-nav a,
+  .nav-more summary {
+    position: relative;
     display: block;
-    padding: 0.45rem 0.7rem;
-    border-radius: 6px;
-    color: var(--text-muted);
+    padding: 0.4rem 0.55rem;
+    border-radius: 4px;
+    color: var(--text);
     text-decoration: none;
-    font-size: 0.925rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.6;
     white-space: nowrap;
+    transition:
+      color 0.12s ease,
+      background-color 0.12s ease;
   }
 
-  .site-nav a:hover {
+  .site-nav a:hover,
+  .nav-more summary:hover {
+    background: var(--bg-subtle);
     color: var(--text);
+  }
+
+  /* 現在地は文字の下の線で示す（色だけに頼らない） */
+  .site-nav a[aria-current='page']::after,
+  .nav-more summary.is-current::after {
+    content: '';
+    position: absolute;
+    left: 0.55rem;
+    right: 0.55rem;
+    bottom: 0.15rem;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .nav-more {
+    position: relative;
+  }
+
+  .nav-more summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    list-style: none;
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  .nav-more summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .more-icon {
+    position: relative;
+    width: 18px;
+    height: 2px;
+    background: currentColor;
+    transition: background-color 180ms;
+  }
+  .more-icon::before, .more-icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 18px;
+    height: 2px;
+    background: currentColor;
+    transition: transform 220ms cubic-bezier(.2,.8,.2,1);
+  }
+  .more-icon::before { transform: translateY(-6px); }
+  .more-icon::after { transform: translateY(6px); }
+  .nav-more[open] .more-icon { background: transparent; }
+  .nav-more[open] .more-icon::before { transform: rotate(45deg); }
+  .nav-more[open] .more-icon::after { transform: rotate(-45deg); }
+  @media (prefers-reduced-motion: reduce) {
+    .more-icon, .more-icon::before, .more-icon::after { transition: none; }
+  }
+
+  .nav-more[open] summary {
     background: var(--bg-subtle);
   }
 
-  .site-nav a[aria-current='page'] {
-    color: var(--accent-strong);
-    background: var(--accent-soft);
-    font-weight: 700;
+  .nav-more-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.45rem);
+    z-index: 30;
+    width: max-content;
+    min-width: 12rem;
+    max-width: calc(100vw - 2rem);
+    max-height: calc(100dvh - var(--header-offset, 4rem) - 1rem);
+    overflow-y: auto;
+    padding: 0.4rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow);
+  }
+
+  .nav-more-panel ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-more-panel a {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .nav-more-panel a[aria-current='page']::after {
+    left: 0.75rem;
+    right: auto;
+    width: 1.5rem;
+    bottom: 0.3rem;
+  }
+
+  .nav-narrow,
+  .nav-compact {
+    display: none;
+  }
+
+  /* 「デザイン」まで横に並べる幅では、ロゴ横の「/ portfolio」を省いて1行に収める */
+  @media (max-width: 56rem) {
+    .brand-sub {
+      display: none;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .nav-wide {
+      display: none;
+    }
+
+    .nav-narrow {
+      display: list-item;
+    }
   }
 
   @media (max-width: 40rem) {
-    .site-nav ul {
-      flex-wrap: wrap;
-      overflow-x: visible;
+    .header-inner {
+      gap: 0 0.5rem;
     }
 
-    .site-nav a {
-      padding: 0.35rem 0.55rem;
-      font-size: 0.875rem;
+    .header-tools { display: flex; }
+
+    /* 幅 361〜390px 付近では、ナビの残り幅に合わせてロゴを縮める */
+    .brand :global(.brand-logo-header) {
+      --logo-h: clamp(0.9rem, (100vw - 18rem) / 5.75, 1.2rem);
+    }
+
+    .site-nav a,
+    .nav-more summary {
+      padding-left: 0.45rem;
+      padding-right: 0.45rem;
+    }
+
+    .site-nav a[aria-current='page']::after,
+    .nav-more summary.is-current::after {
+      left: 0.45rem;
+      right: 0.45rem;
+    }
+  }
+
+  /* 幅 320px 前後でも1行に収める（文字を拡大した場合は折り返す） */
+  @media (max-width: 22.5rem) {
+    .nav-inline li:nth-child(2) { display: none; }
+    .nav-compact { display: list-item; }
+    .site-nav a,
+    .nav-more summary {
+      padding-left: 0.38rem;
+      padding-right: 0.38rem;
+      font-size: 0.84rem;
+    }
+
+    .nav-more summary {
+      gap: 0.3rem;
+    }
+
+    /* 幅 320〜360px では、ナビの残り幅に合わせてロゴを縮める（ナビと重ならず1行に収める） */
+    .brand :global(.brand-logo-header) {
+      --logo-h: 1.2rem;
     }
   }
 </style>

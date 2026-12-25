@@ -1,0 +1,12 @@
+---
+import { KIND_INFO, type WorkKind } from '../lib/work-kinds';
+
+interface Props {
+  kind: WorkKind;
+}
+
+const { kind } = Astro.props;
+const info = KIND_INFO[kind];
+---
+
+<span class={`kind kind--${kind}`}><span class="kind-code" aria-hidden="true">[{info.code}]</span>{info.label}</span>

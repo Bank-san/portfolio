@@ -1,16 +1,42 @@
 ---
-import { SITE } from '../site';
+import BrandLogo from './BrandLogo.astro';
+import { NAV, SITE } from '../site';
 import { withBase } from '../lib/url';
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <div class="container footer-inner">
-    <p>© {year} {SITE.name}</p>
-    <ul>
-      <li><a href={withBase('/contact/')}>GitHub・連絡先</a></li>
-      <li><a href={SITE.repository}>このサイトのソースコード</a></li>
-    </ul>
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <p class="footer-name">
+        <BrandLogo class="footer-logo" loading="lazy" />
+        <span class="footer-sub mono">/ portfolio</span>
+      </p>
+      <p class="footer-desc">作ってきたものを、目的・仕組み・技術的な難所・AI の使い方とあわせて記録しています。</p>
+    </div>
+    <nav aria-label="フッターメニュー">
+      <p class="footer-label mono">pages</p>
+      <ul>
+        {
+          NAV.map((item) => (
+            <li>
+              <a href={withBase(item.href)}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div>
+      <p class="footer-label mono">source</p>
+      <ul>
+        <li><a href={SITE.githubUser}>GitHub</a></li>
+        <li><a href={SITE.repository}>このサイトのソースコード</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container footer-bottom mono">
+    <span>© {year} {SITE.name}</span>
+    <span>Astro で生成した静的サイト / GitHub Pages</span>
   </div>
 </footer>
 
@@ -18,34 +44,89 @@ const year = new Date().getFullYear();
   .site-footer {
     border-top: 1px solid var(--border);
     background: var(--bg-subtle);
-    font-size: 0.875rem;
     color: var(--text-muted);
+    font-size: 0.875rem;
   }
 
-  .footer-inner {
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    padding-top: 2.75rem;
+    padding-bottom: 2.25rem;
+  }
+
+  @media (max-width: 48rem) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .footer-name {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
     align-items: center;
-    gap: 0.5rem 1.5rem;
-    padding-top: 1.25rem;
-    padding-bottom: 1.25rem;
+    gap: 0.5rem;
+    margin: 0 0 0.6rem;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 1rem;
   }
 
-  .footer-inner p {
+  .footer-name :global(.footer-logo) {
+    --logo-h: 1.4rem;
+  }
+
+  .footer-sub {
+    font-weight: 400;
+    font-size: 0.78rem;
+    color: var(--text-faint);
+  }
+
+  .footer-desc {
+    max-width: 26rem;
     margin: 0;
   }
 
+  .footer-label {
+    margin: 0 0 0.6rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+  }
+
   ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
   li + li {
-    margin: 0;
+    margin-top: 0.3rem;
+  }
+
+  a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem 1.5rem;
+    padding-top: 1rem;
+    padding-bottom: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.72rem;
+    color: var(--text-faint);
   }
 </style>

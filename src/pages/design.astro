@@ -1,0 +1,480 @@
+---
+/**
+ * デザインのページ。開発した作品（制作実績）とは別に、イラストと配色の試みを載せる。
+ * イラストは Bank-san がイメージを伝え、生成AIが描いたもの。人の手で描いた絵や、頼まれて作った絵と読める書き方はしない。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/url';
+
+const title = '銀行員バージョンのGrokbot';
+---
+
+<BaseLayout title={`デザイン｜${title}`} description="Bank-san がイメージを伝え、生成AIが描いた「銀行員バージョンのGrokbot」と、このサイトで使っている濃紺と黄色の配色の比較を載せています。">
+  <div class="design">
+    <nav class="breadcrumb" aria-label="パンくずリスト">
+      <a href={withBase('/')}>トップ</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">デザイン</span>
+    </nav>
+
+    <section class="poster" aria-labelledby="design-title">
+      <div class="poster-copy">
+        <p class="poster-topic mono">01 / AI ILLUSTRATION</p>
+        <h1 id="design-title" class="poster-title">
+          <span class="visually-hidden">{title}</span>
+          <span aria-hidden="true">銀行員版の</span><span class="poster-title-accent" aria-hidden="true">Grokbot</span>
+        </h1>
+        <p class="poster-about">Grokbotが銀行で働く姿をイメージし、生成AIに描いてもらいました。胸元の金色のバッジにも、背景と同じ銀行のマークが入っています。</p>
+        <dl class="credits">
+          <div>
+            <dt>イメージ・アイデア</dt>
+            <dd>Bank-san</dd>
+          </div>
+          <div>
+            <dt>作画</dt>
+            <dd><span class="credit-badge">生成AI</span></dd>
+          </div>
+        </dl>
+      </div>
+      <div class="poster-media">
+        <figure class="sticker">
+          <img
+            src={withBase('/design/grokbot-banker.jpg')}
+            width="1000"
+            height="1000"
+            alt="銀行の建物を背景に、紺のスーツとネクタイ姿で、胸元に金色のバッジを付けた白い丸顔のキャラクター"
+            decoding="async"
+          />
+          <figcaption class="mono">GROKBOT / BANKER</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="statement" aria-label="この絵について">
+      <p><strong>Bank-sanがイメージを伝え、生成AIが描いたものです。</strong></p>
+    </section>
+
+    <section class="study" aria-labelledby="study-heading">
+      <p class="study-eyebrow mono">02 / COLOR STUDY</p>
+      <h2 id="study-heading">濃紺と黄色、同じワニのふたつの配色</h2>
+      <p class="study-lead">トップで使う濃紺と、このページの黄色。背景を切り替えて、同じロゴの見え方を比べられます。</p>
+
+      <input class="study-radio" type="radio" name="palette" id="palette-night" />
+      <input class="study-radio" type="radio" name="palette" id="palette-pop" checked />
+      <div class="study-controls">
+        <label for="palette-night"><span class="study-chip study-chip--night" aria-hidden="true"></span>濃紺の配色</label>
+        <label for="palette-pop"><span class="study-chip study-chip--pop" aria-hidden="true"></span>黄色の配色</label>
+      </div>
+      <div class="study-sample" aria-hidden="true">
+        <div>
+          <b class="mono">Bank-san</b>
+          <p>遊びも、<br />暮らしも、<br /><span class="study-accent">自分でつくる。</span></p>
+        </div>
+        <img src={withBase('/brand/bank-san-croc.svg')} width="88" height="50" alt="" />
+      </div>
+      <p class="study-reason study-reason--pop">
+        黄色の上では、青いワニが貼ったステッカーのように浮き上がります。このデザインのページは、この明るい配色で作っています。
+      </p>
+      <p class="study-reason study-reason--night">
+        濃紺の上では、金貨と見出しの黄色が目を引きます。作品を選ぶトップと制作実績の一覧には、この配色を使っています。
+      </p>
+    </section>
+
+    <nav class="design-exit" aria-label="このページから移動">
+      <a href={withBase('/')}>トップへ戻る</a>
+      <a href={withBase('/works/')}>制作実績の一覧へ</a>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  /* 黄色と青、太い紺の線のステッカー風。ポスターと配色の見本は表示テーマにかかわらず同じ色で描く */
+  .design {
+    --ink: #081832;
+    --blue: #164bec;
+    --pop: #ffdd34;
+    --paper: #fffdf3;
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.86rem;
+  }
+
+  /* ===== ポスター ===== */
+  .poster {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.25rem, 4.7vw, 3rem);
+    padding: clamp(1.5rem, 5.3vw, 4.5rem) clamp(1.1rem, 5vw, 4rem) clamp(1.75rem, 5.8vw, 4.6rem);
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    background: var(--pop);
+    box-shadow: 0 5px 0 var(--ink);
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  /* 網点の飾り */
+  .poster::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(#321b1a55 1.05px, transparent 1.35px) 0 0 / 7px 7px;
+    clip-path: polygon(67% 0, 100% 0, 100% 100%, 41% 100%);
+  }
+
+  .poster-topic {
+    display: inline-block;
+    margin: 0 0 clamp(0.9rem, 2.4vw, 1.7rem);
+    padding: 0.35rem 0.7rem;
+    border-radius: 3px;
+    background: var(--ink);
+    color: #ffffff;
+    font-size: clamp(0.66rem, 1.65vw, 0.94rem);
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    transform: rotate(-3deg);
+  }
+
+  .poster-title {
+    margin: 0;
+    font-size: clamp(1.6rem, 6vw, 4.2rem);
+    /* 「銀行員版の」と「Grokbot」がそれぞれ1行に収まる大きさにする */
+    font-size: min(4.6rem, calc(100cqi / 5.6));
+    font-weight: 900;
+    line-height: 1.18;
+    letter-spacing: -0.06em;
+    color: var(--ink);
+  }
+
+  .poster-copy {
+    container-type: inline-size;
+    min-width: 0;
+  }
+
+  .poster-title span {
+    display: block;
+  }
+
+  .poster-title-accent {
+    color: var(--blue);
+  }
+
+  .poster-about {
+    max-width: 30rem;
+    margin: clamp(0.75rem, 2.5vw, 1.6rem) 0 0;
+    font-size: clamp(0.9rem, 1.9vw, 1.15rem);
+    font-weight: 700;
+    line-height: 1.75;
+  }
+
+  .credits {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: clamp(1rem, 2.65vw, 1.9rem) 0 0;
+    padding-top: clamp(0.6rem, 1.7vw, 1rem);
+    border-top: 2px solid var(--ink);
+  }
+
+  .credits dt {
+    font-size: clamp(0.72rem, 1.6vw, 0.94rem);
+    font-weight: 700;
+  }
+
+  .credits dd {
+    margin: 0.2rem 0 0;
+    font-size: clamp(1.05rem, 2.74vw, 1.55rem);
+    font-weight: 800;
+    line-height: 1.32;
+  }
+
+  .credit-badge {
+    display: inline-block;
+    padding: 0.1rem 0.55rem;
+    border-radius: 4px;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .sticker {
+    position: relative;
+    margin: 0;
+    padding: clamp(0.45rem, 1.1vw, 0.75rem);
+    border: 2.5px solid var(--ink);
+    border-radius: clamp(13px, 2vw, 24px);
+    background: var(--paper);
+    box-shadow: 4px 5px 0 var(--ink);
+    transform: rotate(3.3deg);
+  }
+
+  /* マスキングテープ */
+  .sticker::after {
+    content: '';
+    position: absolute;
+    top: -4%;
+    left: 28%;
+    width: 40%;
+    height: 8%;
+    border: 1px solid var(--ink);
+    background: repeating-linear-gradient(-45deg, #4a85ff 0 5px, #285eef 5px 10px);
+    transform: rotate(-7deg);
+  }
+
+  .sticker img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: clamp(6px, 1.2vw, 14px);
+  }
+
+  .sticker figcaption {
+    padding: 0.6em 0 0.1em;
+    text-align: center;
+    font-size: clamp(0.62rem, 1.56vw, 0.94rem);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+
+  @media (max-width: 34rem) {
+    .poster {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .poster::before {
+      clip-path: polygon(70% 0, 100% 0, 100% 68%, 44% 76%);
+    }
+
+    .poster-media {
+      width: min(78%, 20rem);
+      justify-self: center;
+    }
+  }
+
+  /* ===== この絵について ===== */
+  .statement {
+    margin: 2rem 0 0;
+    padding: 1.1rem 0 1.25rem;
+    border-bottom: 2px solid var(--text);
+    font-size: clamp(0.98rem, 2.1vw, 1.12rem);
+    line-height: 1.85;
+  }
+
+  .statement p {
+    margin: 0;
+  }
+
+  .statement strong {
+    background: linear-gradient(transparent 62%, rgba(255, 221, 52, 0.75) 62%);
+  }
+
+
+  /* ===== 配色の比較 ===== */
+  .study {
+    margin: 2.5rem 0 0;
+  }
+
+  .study-eyebrow {
+    margin: 0 0 0.4rem;
+    font-size: 0.86rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--accent-strong);
+  }
+
+  .study h2 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.3rem, 3.6vw, 2.1rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .study-lead {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .study-radio {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .study-controls {
+    display: flex;
+    gap: 4px;
+    max-width: 30rem;
+    margin: 1rem 0 0;
+    padding: 3px;
+    border: 2px solid var(--text);
+    border-radius: 9px;
+    background: var(--surface);
+  }
+
+  .study-controls label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55em;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .study-chip {
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid currentColor;
+  }
+
+  .study-chip--pop {
+    background: #ffdd34;
+  }
+
+  .study-chip--night {
+    background: #0842bf;
+  }
+
+  #palette-pop:checked ~ .study-controls [for='palette-pop'],
+  #palette-night:checked ~ .study-controls [for='palette-night'] {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  #palette-pop:focus-visible ~ .study-controls [for='palette-pop'],
+  #palette-night:focus-visible ~ .study-controls [for='palette-night'] {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .study-sample {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40%;
+    align-items: center;
+    gap: 10px;
+    min-height: min(36vw, 19rem);
+    margin: 1rem 0;
+    padding: clamp(1rem, 3.7vw, 2.8rem);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    background: var(--pop);
+    box-shadow: 0 4px 0 var(--ink);
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  .study-sample::before {
+    content: '';
+    position: absolute;
+    right: 4%;
+    z-index: -1;
+    width: min(36%, 16rem);
+    aspect-ratio: 1;
+    border: 2px solid var(--ink);
+    border-radius: 100%;
+    background: #fff6cc;
+    box-shadow: 0 4px 0 #061533;
+  }
+
+  .study-sample b {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    padding: 0.25rem 0.45rem;
+    background: var(--ink);
+    color: #ffffff;
+    font-size: clamp(0.66rem, 1.6vw, 1rem);
+    letter-spacing: 0.05em;
+    transform: rotate(-3deg);
+  }
+
+  .study-sample p {
+    margin: 0;
+    font-size: clamp(1.05rem, 4.2vw, 3rem);
+    font-weight: 870;
+    line-height: 1.25;
+    letter-spacing: -0.045em;
+  }
+
+  .study-accent {
+    color: var(--blue);
+  }
+
+  .study-sample img {
+    justify-self: center;
+    width: 90%;
+    max-width: 264px;
+    height: auto;
+    image-rendering: pixelated;
+  }
+
+  #palette-night:checked ~ .study-sample {
+    color: #ffffff;
+    background:
+      linear-gradient(#308aff15 1px, transparent 1px),
+      linear-gradient(90deg, #308aff15 1px, transparent 1px),
+      radial-gradient(ellipse at 76% 44%, #1365ee, #0a296a 44%, #051637 80%);
+    background-size:
+      17px 17px,
+      17px 17px,
+      auto;
+  }
+
+  #palette-night:checked ~ .study-sample::before {
+    bottom: 10%;
+    aspect-ratio: 5;
+    border: 1px solid #31f7e2;
+    background: none;
+    box-shadow:
+      0 0 15px #24faffba,
+      inset 0 0 11px #15eeff98;
+  }
+
+  #palette-night:checked ~ .study-sample b {
+    padding: 0;
+    background: none;
+    color: #38efcf;
+    transform: none;
+  }
+
+  #palette-night:checked ~ .study-sample .study-accent {
+    color: var(--pop);
+  }
+
+  .study-reason {
+    max-width: 44rem;
+    margin: 0;
+    line-height: 1.85;
+  }
+
+  #palette-night:checked ~ .study-reason--pop,
+  #palette-pop:checked ~ .study-reason--night {
+    display: none;
+  }
+
+  .design-exit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin-top: 2.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-weight: 700;
+  }
+</style>

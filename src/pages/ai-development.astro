@@ -1,30 +1,24 @@
 ---
+import PageHead from '../components/PageHead.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PlaceholderNote from '../components/PlaceholderNote.astro';
 import { SITE } from '../site';
+import { AI_STEPS, HUMAN_CHECKS } from '../data/ai';
+import { getPublishedWorks, hasDetailPage } from '../lib/works';
+import { withBase } from '../lib/url';
 
-const steps = [
-  { title: '要件を文章にする', body: '作るものの目的、入力と出力、判定ルール、やらないことを先に書き出します。' },
-  { title: '作業を小さく分ける', body: '「CSV の読み取り」「整形ルール」「重複照合」「画面」のように、確認しやすい単位に分けます。' },
-  { title: 'AI が実装とテストを書く', body: 'AI コーディングエージェントに、実装と単体テストの作成をまとめて任せます。' },
-  { title: '自動で検証する', body: 'GitHub Actions で単体テスト・型チェック・ビルドを毎回実行し、失敗したら直します。' },
-  { title: 'プルリクエストで確認する', body: '差分・テスト結果・画面のスクリーンショットを見て、意図どおりかを人が確認します。' },
-  { title: '人が判断して取り込む', body: '公開してよい内容か、ルールが妥当かを判断してから main ブランチに取り込みます。' },
-];
-
-const humanChecks = [
-  '何を作るか・何を作らないか（範囲の決定）',
-  '判定ルールや表示内容が利用者にとって妥当か',
-  '個人情報・権利上問題のあるものが含まれていないか',
-  '公開してよいかどうかの最終判断',
-];
+const steps = AI_STEPS;
+const humanChecks = HUMAN_CHECKS;
+// 作品ごとの分担は各作品ページの「AI の使い方」に書いている。書いてある作品だけ、その節へリンクする
+const aiWorks = (await getPublishedWorks()).filter((w) => hasDetailPage(w) && w.data.aiUsage);
 ---
 
 <BaseLayout title="AI駆動開発" description="AI コーディングエージェントを使った開発の進め方です。">
-  <h1>AI駆動開発</h1>
-  <p class="lead">
-    このサイトとデモは、AI コーディングエージェントに実装を任せ、人が要件の決定・確認・取り込みの判断を行う流れで作っています。進め方の記録は <a href={SITE.repository}>GitHub のリポジトリ</a>（コミット履歴・プルリクエスト）で確認できます。
-  </p>
+  <PageHead label="ai-driven development" title="AI駆動開発">
+    <p class="lead">
+      このサイトとデモは、AI コーディングエージェントに実装を任せ、人が要件の決定・確認・取り込みの判断を行う流れで作っています。進め方の記録は <a href={SITE.repository}>GitHub のリポジトリ</a>（コミット履歴・プルリクエスト）で確認できます。
+    </p>
+  </PageHead>
 
   <h2>進め方</h2>
   <ol class="steps">
@@ -41,6 +35,18 @@ const humanChecks = [
   <h2>人が判断していること</h2>
   <ul>
     {humanChecks.map((c) => <li>{c}</li>)}
+  </ul>
+
+  <h2>作品ごとの分担</h2>
+  <p>各作品で AI に任せたことと人が判断したことは、作品ページの「AI の使い方」に書いています。</p>
+  <ul class="ai-works">
+    {
+      aiWorks.map((w) => (
+        <li>
+          <a href={withBase(`/works/${w.id}/#ai-usage`)}>{w.data.shortTitle ?? w.data.title}</a>
+        </li>
+      ))
+    }
   </ul>
 
   <h2>使っているツール</h2>
@@ -87,5 +93,17 @@ const humanChecks = [
   .steps p {
     margin: 0;
     color: var(--text-muted);
+  }
+
+  .ai-works {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    list-style: none;
+    padding: 0;
+  }
+
+  .ai-works li {
+    margin: 0;
   }
 </style>

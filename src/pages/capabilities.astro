@@ -1,56 +1,18 @@
 ---
+import PageHead from '../components/PageHead.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PlaceholderNote from '../components/PlaceholderNote.astro';
+import ProfileList from '../components/ProfileList.astro';
+import { CAPABILITIES } from '../data/profile';
 import { withBase } from '../lib/url';
-
-const items = [
-  {
-    title: 'CSV・表データの整形、照合、集計',
-    body: '表記ゆれをそろえる、入力ミスを理由つきで見つける、重複をまとめる、項目別に集計する、といった処理をツールにできます。',
-    evidence: { href: '/demos/csv-checker/', label: 'デモ: 申込CSV 整形・重複チェック' },
-  },
-  {
-    title: 'ブラウザだけで動く小さなツール',
-    body: 'サーバーを用意せず、ファイルを読み込んでその場で処理するツールを作れます。データを外部に送らない構成にできます。',
-    evidence: { href: '/demos/csv-checker/', label: 'デモ: 申込CSV 整形・重複チェック' },
-  },
-  {
-    title: 'テストつきの開発と静的サイトの公開',
-    body: '処理ロジックに単体テストを付け、GitHub Actions でテストと公開を自動化できます。',
-    evidence: { href: '/skills/', label: 'スキル・技術' },
-  },
-];
 ---
 
-<BaseLayout title="できること" description="デモで示している領域と、作れるものの例です。">
-  <h1>できること</h1>
-  <p class="lead">操作できるデモやソースコードで示せるものを掲載しています。</p>
+<BaseLayout title="できること" description="作れるものと、その根拠になる作品です。">
+  <PageHead label="capabilities" title="できること">
+    <p class="lead">
+      掲載している作品で示せるものだけを書いています。各項目の下のリンクが根拠になる作品です。使っている技術の一覧は<a href={withBase('/works/')}>制作実績</a>の最後にあります。
+    </p>
+  </PageHead>
 
-  <div class="grid">
-    {
-      items.map((item) => (
-        <section class="card">
-          <h2 class="item-title">{item.title}</h2>
-          <p>{item.body}</p>
-          <p class="small">
-            根拠: <a href={withBase(item.evidence.href)}>{item.evidence.label}</a>
-          </p>
-        </section>
-      ))
-    }
-  </div>
-
-  <h2>その他</h2>
-  <PlaceholderNote text="ほかの領域は、実績の内容を確認してから追加します。" />
+  <ProfileList items={CAPABILITIES} headingLevel="h2" linkLabel="根拠" />
 </BaseLayout>
 
-<style>
-  .item-title {
-    margin-top: 0;
-    font-size: 1.1rem;
-  }
-
-  .card p:last-child {
-    margin-bottom: 0;
-  }
-</style>

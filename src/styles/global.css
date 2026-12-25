@@ -1,77 +1,97 @@
+/*
+ * デザインの考え方
+ * 「ゲーム画面の濃紺と、読みやすい本文」。ダークは濃紺の地にミントと金色、ライトは青みのある紙に紺の文字。
+ * ドット絵（32×32 の作品キャラクター）と発光台はトップと作品一覧の見せ場に限り、
+ * 本文のページは落ち着いた配色で読ませる。等幅のラベル・罫線は細部だけに使う。外部フォントは使わない。
+ */
+
 /* ===== テーマ（ライト / ダーク） ===== */
 :root {
   color-scheme: light;
-  --bg: #ffffff;
-  --bg-subtle: #f6f7f9;
-  --surface: #ffffff;
-  --border: #dfe3e8;
-  --text: #1b1f24;
-  --text-muted: #57606a;
-  --accent: #0b6e69;
-  --accent-strong: #08534f;
-  --accent-soft: #e3f3f1;
-  --ok: #1a7f37;
+  --bg: #f4f7fc;
+  --bg-subtle: #e8eef8;
+  --surface: #fbfcff;
+  --surface-raised: #ffffff;
+  --border: #d2dcec;
+  --border-strong: #a7b6d0;
+  --text: #071632;
+  --text-muted: #3a4966;
+  --text-faint: #4d5b76;
+  --accent: #1747d1;
+  --accent-strong: #0d2f99;
+  --accent-soft: #e2eafd;
+  --accent-line: #9db3ec;
+  --on-accent: #ffffff;
+  /* 見せ場の色（文字ではなく面や点に使う）。濃紺・ミント・金色 */
+  --stage: #06132c;
+  --mint: #35f9d8;
+  --gold: #ffda37;
+  /* 処理結果の「有効」。淡い緑の地（--ok-soft）の上でもコントラスト比 4.5:1 以上になる濃さ */
+  --ok: #166c31;
   --ok-soft: #e6f4ea;
-  --warn: #8a5a00;
-  --warn-soft: #fff4d6;
+  --warn: #855600;
+  --warn-soft: #f6edd6;
   --danger: #b42318;
-  --danger-soft: #fde8e7;
-  --info: #3b5bdb;
-  --info-soft: #e8edff;
-  --focus: #2f81f7;
+  --danger-soft: #fbe7e5;
+  --info: #2f54a8;
+  --info-soft: #e5ebf7;
+  --focus: #1f6feb;
+  --grid-dot: rgba(7, 22, 50, 0.08);
+  --shadow: 0 1px 0 rgba(7, 22, 50, 0.05), 0 8px 24px -16px rgba(7, 22, 50, 0.22);
 
   --font-sans: system-ui, -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
     'Yu Gothic UI', Meiryo, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
-  --radius: 8px;
-  --content-width: 64rem;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --content-width: 72rem;
+  --prose-width: 44rem;
+  --header-h: 3.5rem;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0f1216;
-  --bg-subtle: #161a20;
-  --surface: #161a20;
-  --border: #2c333c;
-  --text: #e6e9ed;
-  --text-muted: #9aa4b0;
-  --accent: #4fd1c5;
-  --accent-strong: #81e6d9;
-  --accent-soft: #13302e;
+  --bg: #06132c;
+  --bg-subtle: #091d40;
+  --surface: #0b2147;
+  --surface-raised: #102a5a;
+  --border: #23457e;
+  --border-strong: #3a62a3;
+  --text: #f5fbff;
+  --text-muted: #c3d4f2;
+  --text-faint: #a3b6da;
+  --accent: #35f9d8;
+  --accent-strong: #8afbe9;
+  --accent-soft: #0d2c55;
+  --accent-line: #2a7c8c;
+  --on-accent: #001b35;
+  --stage: #06132c;
+  --mint: #35f9d8;
+  --gold: #ffda37;
   --ok: #56d364;
   --ok-soft: #12261a;
-  --warn: #e3b341;
-  --warn-soft: #2e2510;
-  --danger: #ff7b72;
+  --warn: #e3b448;
+  --warn-soft: #2b2310;
+  --danger: #ff8a80;
   --danger-soft: #3a1614;
-  --info: #91a7ff;
-  --info-soft: #1a2140;
-  --focus: #58a6ff;
+  --info: #93b1ff;
+  --info-soft: #182140;
+  --focus: #ffda37;
+  --grid-dot: rgba(106, 181, 255, 0.09);
+  --shadow: 0 3px 0 #020c21, 0 10px 28px -18px rgba(0, 0, 0, 0.7);
 }
 
-/* JavaScript が無効な環境では OS の設定に従う */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    color-scheme: dark;
-    --bg: #0f1216;
-    --bg-subtle: #161a20;
-    --surface: #161a20;
-    --border: #2c333c;
-    --text: #e6e9ed;
-    --text-muted: #9aa4b0;
-    --accent: #4fd1c5;
-    --accent-strong: #81e6d9;
-    --accent-soft: #13302e;
-    --ok: #56d364;
-    --ok-soft: #12261a;
-    --warn: #e3b341;
-    --warn-soft: #2e2510;
-    --danger: #ff7b72;
-    --danger-soft: #3a1614;
-    --info: #91a7ff;
-    --info-soft: #1a2140;
-    --focus: #58a6ff;
-  }
+/* テーマごとに出し分ける要素（ロゴの明るい背景用・暗い背景用など）。テーマの判定は上の配色と同じ条件 */
+.theme-dark-only {
+  display: none;
+}
+
+:root[data-theme='dark'] .theme-light-only {
+  display: none;
+}
+
+:root[data-theme='dark'] .theme-dark-only {
+  display: inline;
 }
 
 /* ===== ベース ===== */
@@ -84,6 +104,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* 固定ヘッダーの実際の高さ（Header.astro のスクリプトが --header-offset に入れる）＋余白。
+     ページ内リンクの移動先と、Tab / Shift+Tab で移ったフォーカスがヘッダーの下に隠れないようにする */
+  scroll-padding-top: calc(var(--header-offset, var(--header-h)) + 1rem);
 }
 
 body {
@@ -92,25 +115,35 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 1rem;
-  line-height: 1.8;
+  line-height: 1.85;
+  letter-spacing: 0.01em;
   overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+  /* 背景の装飾がはみ出しても横スクロールを出さない（sticky を壊さない clip を使う） */
+  overflow-x: clip;
 }
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   line-height: 1.4;
   font-weight: 700;
+  letter-spacing: 0;
+  /* 和文の見出しは字間を詰めて締め、対応ブラウザでは文節の途中で改行しない */
+  font-feature-settings: 'palt';
+  word-break: auto-phrase;
 }
 
 h1 {
-  font-size: clamp(1.6rem, 4vw, 2.1rem);
-  margin: 0 0 0.75rem;
+  font-size: clamp(1.75rem, 3.6vw, 2.4rem);
+  margin: 0 0 1rem;
+  line-height: 1.3;
 }
 
 h2 {
-  font-size: 1.35rem;
-  margin: 2.5rem 0 0.75rem;
+  font-size: clamp(1.3rem, 2.2vw, 1.55rem);
+  margin: 3rem 0 1rem;
 }
 
 h3 {
@@ -124,22 +157,31 @@ p {
 
 a {
   color: var(--accent);
-  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: color 0.12s ease;
 }
 
 a:hover {
   color: var(--accent-strong);
+  text-decoration-thickness: 2px;
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
 }
 
 code,
 kbd {
   font-family: var(--font-mono);
-  font-size: 0.9em;
+  font-size: 0.88em;
   background: var(--bg-subtle);
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -148,12 +190,16 @@ kbd {
 
 ul,
 ol {
-  padding-left: 1.5rem;
+  padding-left: 1.4rem;
   margin: 0 0 1rem;
 }
 
 li + li {
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
+}
+
+li::marker {
+  color: var(--text-faint);
 }
 
 img {
@@ -161,22 +207,48 @@ img {
   height: auto;
 }
 
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2.5rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* ===== レイアウト ===== */
 .container {
   width: 100%;
   max-width: var(--content-width);
   margin: 0 auto;
-  padding: 0 1.25rem;
+  padding: 0 1.5rem;
 }
 
-main {
-  padding: 2.5rem 0 4rem;
+@media (max-width: 40rem) {
+  .container {
+    padding: 0 1.1rem;
+  }
+}
+
+/* main には .container も付くため、左右の余白を消さないよう上下だけ指定する */
+main,
+main.container {
+  padding-top: 2.5rem;
+  padding-bottom: 5rem;
 }
 
 .lead {
   font-size: 1.075rem;
+  line-height: 1.9;
   color: var(--text-muted);
-  max-width: 46rem;
+  max-width: var(--prose-width);
 }
 
 .muted {
@@ -185,6 +257,11 @@ main {
 
 .small {
   font-size: 0.875rem;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0;
 }
 
 .visually-hidden {
@@ -199,12 +276,96 @@ main {
   border: 0;
 }
 
+/* ===== ページ見出し・セクション見出し ===== */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+}
+
+.eyebrow::before {
+  content: '';
+  width: 1.25rem;
+  height: 1px;
+  background: var(--accent);
+}
+
+.page-head {
+  padding-bottom: 1.75rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-head .lead {
+  margin-bottom: 0;
+}
+
+main .page-head + * {
+  margin-top: 2rem;
+}
+
+.page-head h1 {
+  margin-bottom: 0.75rem;
+}
+
+.page-head h1:last-child {
+  margin-bottom: 0;
+}
+
+.section-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0.25rem 1.5rem;
+  margin: 4.5rem 0 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-strong);
+}
+
+.section-head > * {
+  margin: 0;
+}
+
+.section-index {
+  grid-column: 1 / -1;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+
+.section-index b {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.section-head h2 {
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+}
+
+.section-head .section-link {
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.section-note {
+  margin: -0.75rem 0 1.5rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
 /* ===== 部品 ===== */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.4rem;
 }
 
 .grid {
@@ -215,11 +376,12 @@ main {
 
 .notice {
   border: 1px solid var(--border);
-  border-left: 4px solid var(--info);
+  border-left: 3px solid var(--info);
   background: var(--info-soft);
   border-radius: var(--radius);
-  padding: 0.75rem 1rem;
+  padding: 0.8rem 1rem;
   margin: 0 0 1.25rem;
+  font-size: 0.95rem;
 }
 
 .notice > :last-child {
@@ -232,17 +394,18 @@ main {
 }
 
 .placeholder {
-  border: 1px dashed var(--border);
+  border: 1px dashed var(--border-strong);
   border-radius: var(--radius);
-  padding: 1rem;
+  padding: 0.9rem 1rem;
   color: var(--text-muted);
-  background: var(--bg-subtle);
+  background: transparent;
+  font-size: 0.95rem;
 }
 
 .tag-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.35rem;
   list-style: none;
   padding: 0;
   margin: 0;
@@ -254,22 +417,25 @@ main {
 
 .tag {
   display: inline-block;
-  font-size: 0.8rem;
-  line-height: 1.6;
-  padding: 0.05rem 0.55rem;
-  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.55;
+  letter-spacing: 0;
+  padding: 0.08rem 0.45rem;
+  border-radius: 3px;
   border: 1px solid var(--border);
-  background: var(--bg-subtle);
+  background: var(--surface);
   color: var(--text-muted);
+  max-width: 100%;
 }
 
 .badge {
   display: inline-block;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   line-height: 1.6;
-  padding: 0.05rem 0.55rem;
-  border-radius: 4px;
+  padding: 0.05rem 0.5rem;
+  border-radius: 3px;
   background: var(--accent-soft);
   color: var(--accent-strong);
 }
@@ -278,35 +444,41 @@ main {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  min-height: 2.5rem;
-  padding: 0.4rem 1rem;
-  border-radius: 6px;
-  border: 1px solid var(--border);
+  gap: 0.45rem;
+  min-height: 2.6rem;
+  padding: 0.45rem 1.1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 0.93rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease,
+    color 0.12s ease;
 }
 
 .button:hover {
-  border-color: var(--accent);
+  border-color: var(--text);
   color: var(--text);
+  text-decoration: none;
 }
 
 .button--primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--bg);
+  color: var(--on-accent);
 }
 
 .button--primary:hover {
   background: var(--accent-strong);
   border-color: var(--accent-strong);
-  color: var(--bg);
+  color: var(--on-accent);
 }
 
 .button:disabled {
@@ -314,11 +486,26 @@ main {
   cursor: not-allowed;
 }
 
+.arrow-link {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.arrow-link::after {
+  content: ' →' / '';
+  font-family: var(--font-mono);
+}
+
+.arrow-link:hover {
+  text-decoration: underline;
+}
+
 .table-wrap {
   width: 100%;
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  background: var(--surface);
 }
 
 table {
@@ -331,13 +518,14 @@ th,
 td {
   text-align: left;
   vertical-align: top;
-  padding: 0.55rem 0.75rem;
+  padding: 0.6rem 0.85rem;
   border-bottom: 1px solid var(--border);
 }
 
 th {
   background: var(--bg-subtle);
   font-weight: 700;
+  font-size: 0.85rem;
   white-space: nowrap;
 }
 
@@ -362,7 +550,7 @@ th.num {
 .definition-list {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 0.5rem 1.25rem;
+  gap: 0.5rem 1.5rem;
   margin: 0;
 }
 
@@ -384,4 +572,190 @@ th.num {
   .definition-list dd {
     margin-bottom: 0.6rem;
   }
+}
+
+.breadcrumb {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-faint);
+  margin-bottom: 1.5rem;
+}
+
+.breadcrumb a {
+  color: var(--text-muted);
+}
+
+/* 文中・カード末尾のリンク。色だけに頼らず、太字と下線でリンクだと分かるようにする */
+.text-link {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.38em;
+}
+
+.text-link:hover {
+  color: var(--accent-strong);
+  text-decoration-thickness: 3px;
+}
+
+.text-link--arrow::after {
+  content: ' →' / '';
+  font-family: var(--font-mono);
+}
+
+/* 同じ場所に2つ並ぶときの、2つ目以降のリンク */
+.text-link--quiet {
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration-color: var(--border-strong);
+}
+
+/* 「区分 / 話題」のような小さな見出し行 */
+.meta-line {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: var(--accent-strong);
+  word-break: auto-phrase;
+}
+
+.meta-line .sep {
+  margin: 0 0.55em;
+  font-weight: 400;
+  color: var(--text-faint);
+}
+
+/* ===== 実績の区分ラベル（色と記号の両方で区別し、色だけに頼らない） ===== */
+.kind {
+  --kind-color: var(--accent);
+  --kind-soft: var(--accent-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.6;
+  padding: 0.04rem 0.5rem 0.04rem 0.4rem;
+  border-radius: 3px;
+  background: var(--kind-soft);
+  color: var(--kind-color);
+  white-space: nowrap;
+}
+
+.kind-code {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.kind--personal {
+  --kind-color: var(--accent-strong);
+  --kind-soft: var(--accent-soft);
+}
+
+.kind--independent-demo {
+  --kind-color: var(--info);
+  --kind-soft: var(--info-soft);
+}
+
+.kind--work {
+  --kind-color: var(--warn);
+  --kind-soft: var(--warn-soft);
+}
+
+/* 進み具合。先頭の点で「状態表示」であることを示す */
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  max-width: 100%;
+}
+
+.state::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-faint);
+}
+
+.state--live::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ===== 端末風のパネル ===== */
+.panel-term {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.panel-term-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-faint);
+}
+
+.panel-term-head b {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.prompt {
+  color: var(--accent);
+  user-select: none;
+}
+
+/* ===== ドット絵（32×32 の整数倍で、ぼかさずに拡大） ===== */
+.pixel-sprite {
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+/* 濃紺の舞台。表示テーマにかかわらず濃い色の値で中身を描く（作品一覧の目次などで使う） */
+.pixel-stage {
+  --bg: #06132c;
+  --bg-subtle: #091d40;
+  --surface: #0b2147;
+  --surface-raised: #102a5a;
+  --border: #23457e;
+  --border-strong: #3a62a3;
+  --text: #f5fbff;
+  --text-muted: #c3d4f2;
+  --text-faint: #a3b6da;
+  --accent: #35f9d8;
+  --accent-strong: #8afbe9;
+  --accent-soft: #0d2c55;
+  --accent-line: #2a7c8c;
+  --on-accent: #001b35;
+  --focus: #ffda37;
+  position: relative;
+  isolation: isolate;
+  border-radius: 16px;
+  color: var(--text);
+  background: radial-gradient(ellipse 90% 50% at 84% 2%, #102858, #06132c 84%);
+  box-shadow: 0 4px 0 #020c21;
+}
+
+.pixel-stage a {
+  color: var(--accent);
 }

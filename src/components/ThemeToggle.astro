@@ -1,84 +1,59 @@
----
-// 表示テーマを「OS設定 → ライト → ダーク」の順に切り替えるボタン
----
-
-<button type="button" class="theme-toggle" data-theme-toggle aria-live="polite">
-  <span class="theme-icon" aria-hidden="true"></span>
-  <span data-theme-label>表示: OS設定</span>
+<button type="button" class="theme-toggle" data-theme-toggle aria-label="ライトモードに切り替え" hidden>
+  <span class="theme-icon" aria-hidden="true">☀</span>
+  <span class="visually-hidden" data-theme-label>ライトモードに切り替え</span>
 </button>
 
 <script>
-  type Pref = 'system' | 'light' | 'dark';
-  const ORDER: Pref[] = ['system', 'light', 'dark'];
-  const LABEL: Record<Pref, string> = { system: 'OS設定', light: 'ライト', dark: 'ダーク' };
-  const media = matchMedia('(prefers-color-scheme: dark)');
   const root = document.documentElement;
-
-  const readPref = (): Pref => {
-    const pref = root.dataset.themePref;
-    return pref === 'light' || pref === 'dark' ? pref : 'system';
-  };
-
-  const apply = (pref: Pref) => {
-    const dark = pref === 'dark' || (pref === 'system' && media.matches);
-    root.dataset.theme = dark ? 'dark' : 'light';
-    root.dataset.themePref = pref;
-    document.querySelectorAll<HTMLElement>('[data-theme-label]').forEach((el) => {
-      el.textContent = `表示: ${LABEL[pref]}`;
-    });
+  const apply = (theme: 'light' | 'dark') => {
+    root.dataset.theme = theme;
+    const label = `${theme === 'dark' ? 'ライト' : 'ダーク'}モードに切り替え`;
     document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
-      const next = ORDER[(ORDER.indexOf(pref) + 1) % ORDER.length];
-      button.setAttribute('aria-label', `表示テーマ: ${LABEL[pref]}（押すと${LABEL[next]}に切り替え）`);
+      button.hidden = false;
+      button.setAttribute('aria-label', label);
+      button.title = label;
+      button.querySelector('[data-theme-label]')!.textContent = label;
+      button.querySelector('.theme-icon')!.textContent = theme === 'dark' ? '☀' : '☾';
     });
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#06132c' : '#f4f7fc');
   };
-
   document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
     button.addEventListener('click', () => {
-      const pref = readPref();
-      const next = ORDER[(ORDER.indexOf(pref) + 1) % ORDER.length];
-      try {
-        if (next === 'system') localStorage.removeItem('theme');
-        else localStorage.setItem('theme', next);
-      } catch {
-        // 保存できない環境では、このページを開いている間だけ切り替える
-      }
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', next); } catch { /* 保存できなくてもページ内の選択は有効 */ }
       apply(next);
     });
   });
-
-  media.addEventListener('change', () => {
-    if (readPref() === 'system') apply('system');
+  addEventListener('storage', (event) => {
+    if (event.key === 'theme' || event.key === null) apply(event.newValue === 'light' ? 'light' : 'dark');
   });
-
-  apply(readPref());
+  // 戻る操作でページ全体がキャッシュ復元されたときも、別ページでの選択を反映する。
+  addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    let theme: 'light' | 'dark' = 'dark';
+    try { if (localStorage.getItem('theme') === 'light') theme = 'light'; } catch {}
+    apply(theme);
+  });
+  apply(root.dataset.theme === 'light' ? 'light' : 'dark');
 </script>
 
 <style>
   .theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 2.25rem;
-    padding: 0.3rem 0.75rem;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
     border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--text-muted);
-    font: inherit;
-    font-size: 0.85rem;
-    cursor: pointer;
-  }
-
-  .theme-toggle:hover {
-    color: var(--text);
-    border-color: var(--accent);
-  }
-
-  .theme-icon {
-    width: 0.9rem;
-    height: 0.9rem;
     border-radius: 50%;
-    border: 2px solid currentColor;
-    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 140ms, border-color 140ms;
   }
+  .theme-toggle[hidden] { display: inline-grid; visibility: hidden; }
+  .theme-toggle:hover { background: var(--bg-subtle); border-color: var(--accent); }
+  .theme-icon { font: 1.35rem/1 system-ui; }
 </style>

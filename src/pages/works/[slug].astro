@@ -2,150 +2,736 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PlaceholderNote from '../../components/PlaceholderNote.astro';
-import { getPublishedWorks, KIND_LABEL, type Work } from '../../lib/works';
+import KindBadge from '../../components/KindBadge.astro';
+import FlowSteps from '../../components/FlowSteps.astro';
+import { FIGURES } from '../../data/figures';
+import { getPublishedWorks, hasDetailPage, KIND_INFO, type Work } from '../../lib/works';
+import { detailSections, isInlineRole, sectionTitle, sourceInfo, workAnchor } from '../../lib/work-sections';
 import { withBase } from '../../lib/url';
+import PixelSprite from '../../components/PixelSprite.astro';
+import { journalForWork } from '../../data/journal';
 
 export async function getStaticPaths() {
-  const works = await getPublishedWorks();
-  return works.map((work) => ({ params: { slug: work.id }, props: { work } }));
+  // 前後の作品は一覧と同じ順番（区分 → order）でたどる
+  const works = (await getPublishedWorks()).filter(hasDetailPage);
+  return works.map((work, i) => ({
+    params: { slug: work.id },
+    props: { work, prev: works[i - 1] ?? null, next: works[i + 1] ?? null },
+  }));
 }
 
 interface Props {
   work: Work;
+  prev: Work | null;
+  next: Work | null;
 }
 
-const { work } = Astro.props;
+const { work, prev, next } = Astro.props;
 const { data } = work;
 const { Content } = await render(work);
 
-const textSections = [
-  { id: 'problem', title: '課題', body: data.problem },
-  { id: 'solution', title: '解決方法', body: data.solution },
-  { id: 'role', title: '担当範囲', body: data.role },
-];
-const listSections = [
-  { id: 'features', title: '主な機能', items: data.features },
-  { id: 'verification', title: '確認・テスト', items: data.verification },
-  { id: 'use-cases', title: '活用できる場面', items: data.useCases },
-];
+const visible = detailSections(data);
+const filled = (id: string) => visible.some((s) => s.id === id && s.filled);
+
+// 冒頭の要点（工夫・確認）。リンク先の節がないときはビルドを止めて気づけるようにする
+const glance = data.glance ?? null;
+if (glance?.idea && !filled(glance.ideaIn)) throw new Error(`${work.id}: glance.idea のリンク先 #${glance.ideaIn} がありません`);
+if (glance?.check && !filled(glance.checkIn)) {
+  throw new Error(`${work.id}: glance.check のリンク先 #${glance.checkIn} がありません`);
+}
+const subtitle = (id: string) => {
+  // 見出しに添えるのは、その節専用の要点だけ（機能の一覧などには添えない）
+  if (id === 'challenges' && glance?.ideaIn === 'challenges') return glance.idea ?? null;
+  if (id === 'verification' && glance?.checkIn === 'verification') return glance.check ?? null;
+  return null;
+};
+
+const figure = data.figure ? FIGURES[data.figure] : null;
+const name = data.shortTitle ?? data.title;
+// 公開を承認したソースだけリンクにする。非公開のものはリンクのない状態表示（src/lib/work-sections.ts）
+const source = sourceInfo(data);
+const live = data.status?.startsWith('公開中') ?? false;
+const no = (i: number) => String(i + 1).padStart(2, '0');
+const backToList = withBase(`/works/#${workAnchor(work.id)}`);
+const journal = journalForWork(work.id);
 ---
 
 <BaseLayout title={data.title} description={data.summary}>
-  <nav class="breadcrumb small" aria-label="パンくずリスト">
-    <a href={withBase('/works/')}>制作実績</a> / <span aria-current="page">{data.title}</span>
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href={withBase('/works/')}>制作実績</a>
+    <span aria-hidden="true">/</span>
+    <a href={withBase(`/works/#group-${data.kind}`)}>{KIND_INFO[data.kind].label}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{name}</span>
   </nav>
 
-  <article>
-    <header>
-      <p><span class="badge">{KIND_LABEL[data.kind]}</span></p>
-      <h1>{data.title}</h1>
-      <p class="lead">{data.summary}</p>
-      {
-        data.notice && (
-          <div class="notice">
-            <p>{data.notice}</p>
+  <article class="work-detail">
+    <header class:list={['detail-head', { 'has-figure': Boolean(figure) }]}>
+      <div class="detail-head-text">
+        <p class="detail-meta">
+          <PixelSprite work={work.id} scale={2} class="detail-sprite" loading="eager" />
+          <KindBadge kind={data.kind} />
+          {data.status && <span class:list={['state', { 'state--live': live }]}>{data.status}</span>}
+        </p>
+        <h1>{data.title}</h1>
+        <dl class="glance">
+          <div>
+            <dt>何を</dt>
+            <dd>{data.summary}</dd>
           </div>
+          {
+            data.why && (
+              <div>
+                <dt>なぜ</dt>
+                <dd>{data.why}</dd>
+              </div>
+            )
+          }
+          {
+            glance?.idea && (
+              <div>
+                <dt>工夫</dt>
+                <dd>
+                  {glance.idea}
+                  <a class="glance-link" href={`#${glance.ideaIn}`}>
+                    {sectionTitle(glance.ideaIn)}へ
+                  </a>
+                </dd>
+              </div>
+            )
+          }
+          {
+            glance?.check && (
+              <div>
+                <dt>確認</dt>
+                <dd>
+                  {glance.check}
+                  <a class="glance-link" href={`#${glance.checkIn}`}>
+                    {sectionTitle(glance.checkIn)}へ
+                  </a>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+        {
+          data.notice && (
+            <div class="notice">
+              <p>{data.notice}</p>
+            </div>
+          )
+        }
+        {
+          journal && (
+            <aside class="journal-callout" aria-labelledby="journal-callout-heading">
+              <p class="journal-callout-kicker mono">開発記</p>
+              <h2 id="journal-callout-heading" class="journal-callout-title">
+                <a href={withBase(`/journal/${journal.id}/`)}>{journal.shortTitle}</a>
+              </h2>
+              <p class="journal-callout-text">
+                このページはツールの仕組みと技術のまとめです。文字、セーブ、マップ、人物の動き、画面の端、動作確認を、作業を進めた順に振り返った読み物は開発記にあります。
+              </p>
+            </aside>
+          )
+        }
+      </div>
+      {
+        figure && (
+          <figure class="detail-figure">
+            <figcaption class="meta-line">
+              {figure.label}
+              <span class="sep" aria-hidden="true">/</span>
+              {figure.question}
+            </figcaption>
+            <FlowSteps steps={figure.steps} label={figure.question} />
+            <p class="detail-figure-answer">{figure.answer}</p>
+            <p class="detail-figure-note">{figure.note}</p>
+          </figure>
         )
       }
-      <p class="actions">
-        {
-          data.demo && (
-            <a class="button button--primary" href={withBase(data.demo)}>
-              デモを操作する
-            </a>
-          )
-        }
-        {
-          data.source && (
-            <a class="button" href={data.source}>
-              ソースコード（GitHub）
-            </a>
-          )
-        }
-      </p>
     </header>
 
-    {
-      textSections.map((s) => (
-        <section aria-labelledby={s.id}>
-          <h2 id={s.id}>{s.title}</h2>
-          {s.body ? <p>{s.body}</p> : <PlaceholderNote />}
-        </section>
-      ))
-    }
+    <nav class="toc-short" aria-label="この作品の目次">
+      <p class="toc-short-label mono" aria-hidden="true">contents</p>
+      <ul>
+        {
+          visible.map((s) => (
+            <li>
+              <a href={`#${s.id}`}>
+                {s.short}
+                <span class="visually-hidden">：{s.title}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="text-link back-link" href={backToList}>一覧のこの作品へ</a>
+    </nav>
 
-    {
-      listSections.slice(0, 1).map((s) => (
-        <section aria-labelledby={s.id}>
-          <h2 id={s.id}>{s.title}</h2>
-          {s.items.length > 0 ? (
-            <ul>
-              {s.items.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          ) : (
-            <PlaceholderNote />
-          )}
-        </section>
-      ))
-    }
+    <div class="detail-layout">
+      <aside class="detail-aside" aria-label="作品の概要">
+        <div class="spec">
+          <p class="spec-head mono">spec</p>
+          <dl>
+            <dt>区分</dt>
+            <dd>{KIND_INFO[data.kind].label}</dd>
+            {
+              data.status && (
+                <>
+                  <dt>状態</dt>
+                  <dd>{data.status}</dd>
+                </>
+              )
+            }
+            {
+              isInlineRole(data.role) && (
+                <>
+                  <dt>担当</dt>
+                  <dd>{data.role}</dd>
+                </>
+              )
+            }
+            {
+              // 中身のない項目を出さない作品では、ソースが「未定」のときは行ごと省く
+              !(data.hideEmptySections && source.kind === 'none') && (
+                <>
+                  <dt>ソース</dt>
+                  <dd class:list={{ mono: source.kind === 'public' }}>
+                    {source.kind === 'public' ? <a href={source.url}>{source.label}</a> : source.label}
+                  </dd>
+                </>
+              )
+            }
+            {
+              data.demo && (
+                <>
+                  <dt>デモ</dt>
+                  <dd class="mono">
+                    <a href={withBase(data.demo)}>{data.demo}</a>
+                  </dd>
+                </>
+              )
+            }
+          </dl>
+          {
+            (data.demo || source.kind === 'public') && (
+              <p class="spec-actions">
+                {data.demo && (
+                  <a class="button button--primary" href={withBase(data.demo)}>
+                    デモを操作する
+                  </a>
+                )}
+                {source.kind === 'public' && (
+                  <a class="button" href={source.url}>
+                    ソースコード（GitHub）
+                  </a>
+                )}
+              </p>
+            )
+          }
+        </div>
+        <nav class="toc" aria-label="このページの内容">
+          <p class="spec-head mono">contents</p>
+          <ol>
+            {
+              visible.map((s, i) => (
+                <li>
+                  <a href={`#${s.id}`}>
+                    <span class="mono">{no(i)}</span>
+                    {s.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="toc-back">
+            <a href={backToList}>一覧のこの作品へ</a>
+          </p>
+        </nav>
+      </aside>
 
-    <section aria-labelledby="tech">
-      <h2 id="tech">使用技術</h2>
+      <div class="detail-body">
+        {
+          visible.map((s, i) => {
+            const sub = subtitle(s.id);
+            return (
+              <section aria-labelledby={s.id} class="detail-section">
+                <p class="detail-section-no mono" aria-hidden="true">
+                  {no(i)}
+                </p>
+                <h2 id={s.id}>
+                  {s.title}
+                  {sub && <span class="h2-sub">{sub}</span>}
+                </h2>
+                {s.kind === 'scenes' ? (
+                  <div class="scenes">
+                    {s.scenes.map((scene) => (
+                      <div class="scene">
+                        {scene.example && <p class="scene-example">架空の利用例</p>}
+                        <h3 class="scene-title">{scene.title}</h3>
+                        <p class="scene-body">{scene.body}</p>
+                        {scene.steps && scene.steps.length > 0 && (
+                          <FlowSteps steps={scene.steps} label={scene.stepsLabel ?? `${scene.title}の流れ`} />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : !s.filled ? (
+                  <PlaceholderNote />
+                ) : s.kind === 'text' ? (
+                  <p>{s.body}</p>
+                ) : s.kind === 'tags' ? (
+                  <ul class="tag-list">
+                    {s.items.map((t) => (
+                      <li>
+                        <span class="tag">{t}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : s.id === 'challenges' ? (
+                  <ol class="challenge-list">
+                    {s.items.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ol>
+                ) : (
+                  <ul class="detail-list">
+                    {s.items.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })
+        }
+
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+    </div>
+
+    <nav class="pager" aria-label="ほかの作品">
       {
-        data.tech.length > 0 ? (
-          <ul class="tag-list">
-            {data.tech.map((t) => (
-              <li>
-                <span class="tag">{t}</span>
-              </li>
-            ))}
-          </ul>
+        prev ? (
+          <a class="pager-link" href={withBase(`/works/${prev.id}/`)} rel="prev">
+            <span class="pager-label mono">← 前の作品</span>
+            <span class="pager-title">{prev.data.shortTitle ?? prev.data.title}</span>
+          </a>
         ) : (
-          <PlaceholderNote />
+          <span />
         )
       }
-    </section>
-
-    {
-      listSections.slice(1).map((s) => (
-        <section aria-labelledby={s.id}>
-          <h2 id={s.id}>{s.title}</h2>
-          {s.items.length > 0 ? (
-            <ul>
-              {s.items.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          ) : (
-            <PlaceholderNote />
-          )}
-        </section>
-      ))
-    }
-
-    <section aria-labelledby="ai-usage">
-      <h2 id="ai-usage">AI の使い方</h2>
-      {data.aiUsage ? <p>{data.aiUsage}</p> : <PlaceholderNote />}
-    </section>
-
-    <div class="prose">
-      <Content />
-    </div>
+      <a class="pager-link pager-link--list" href={backToList}>
+        <span class="pager-label mono">一覧</span>
+        <span class="pager-title">一覧のこの作品へ</span>
+      </a>
+      {
+        next ? (
+          <a class="pager-link pager-link--next" href={withBase(`/works/${next.id}/`)} rel="next">
+            <span class="pager-label mono">次の作品 →</span>
+            <span class="pager-title">{next.data.shortTitle ?? next.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+    </nav>
   </article>
 </BaseLayout>
 
 <style>
-  .breadcrumb {
-    color: var(--text-muted);
-    margin-bottom: 1.25rem;
+  /* ===== 使う場面：場面ごとに見出し・文章・流れ図をまとめる ===== */
+  .scenes {
+    display: grid;
+    gap: 2rem;
   }
 
-  .actions {
+  .scene + .scene {
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .scene-example {
+    display: inline-block;
+    margin: 0 0 0.5rem;
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .scene-title {
+    margin: 0 0 0.6rem;
+    font-size: clamp(1.02rem, 0.6vw + 0.9rem, 1.2rem);
+    line-height: 1.55;
+  }
+
+  .scene-body {
+    margin: 0 0 1.25rem;
+  }
+
+  .breadcrumb {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0 0.5rem;
+  }
+
+  /* ===== 冒頭：用途・工夫・確認をここで把握できるようにする ===== */
+  .detail-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem 3.5rem;
+    padding-bottom: 2rem;
+  }
+
+  .detail-head-text {
+    max-width: 50rem;
+  }
+
+  .detail-head.has-figure {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: start;
+  }
+
+  @media (max-width: 60rem) {
+    .detail-head.has-figure {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+    margin: 0 0 0.9rem;
+  }
+
+  .detail-head h1 {
+    font-size: clamp(1.5rem, 3.6vw, 2.35rem);
+    margin-bottom: 1.4rem;
+  }
+
+  .glance {
+    display: grid;
+    gap: 0;
+    margin: 0 0 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .glance > div {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 0 1rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .glance dt {
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 2.1;
+    color: var(--accent-strong);
+  }
+
+  .glance dd {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.85;
+  }
+
+  .glance-link {
+    display: inline-block;
+    margin-left: 0.6rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .glance-link::after {
+    content: ' ↓' / '';
+    font-family: var(--font-mono);
+  }
+
+  .detail-figure {
+    margin: 0;
+    padding: clamp(1.1rem, 2.5vw, 1.6rem);
+    border-radius: 14px;
+    background: var(--accent-soft);
+  }
+
+  .detail-figure figcaption {
+    margin-bottom: 1rem;
+  }
+
+  .detail-figure-answer {
+    margin: 1rem 0 0;
+    font-size: 0.93rem;
+    color: var(--text-muted);
+  }
+
+  .detail-figure-note {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  /* ===== 短い目次（サイドの目次が出ない幅だけ） ===== */
+  .toc-short {
+    display: none;
+  }
+
+  @media (max-width: 60rem) {
+    .toc-short {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      margin: 0 0 1.5rem;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+    }
+  }
+
+  .toc-short-label {
+    margin: 0;
+    font-size: 0.7rem;
+    color: var(--text-faint);
+  }
+
+  .toc-short ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .toc-short li {
+    margin: 0;
+  }
+
+  .toc-short ul a {
+    display: inline-block;
+    min-height: 2rem;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+  }
+
+  .toc-short ul a:hover {
+    border-color: var(--accent);
+    color: var(--accent-strong);
+  }
+
+  .back-link {
+    margin-left: auto;
+    font-size: 0.85rem;
+  }
+
+  /* ===== 本文とサイドの2段組み ===== */
+  .detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17.5rem;
+    grid-template-areas: 'body aside';
+    gap: 3.5rem;
+    align-items: start;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .detail-body {
+    grid-area: body;
+    max-width: var(--prose-width);
+  }
+
+  .detail-aside {
+    grid-area: aside;
+    position: sticky;
+    top: calc(var(--header-offset, var(--header-h)) + 1.5rem);
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (max-width: 60rem) {
+    .detail-layout {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'aside'
+        'body';
+      gap: 1.5rem;
+    }
+
+    .detail-aside {
+      position: static;
+    }
+
+    .toc {
+      display: none;
+    }
+  }
+
+  .spec,
+  .toc {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    padding: 1rem 1.1rem 1.1rem;
+  }
+
+  .spec-head {
+    margin: 0 0 0.65rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+  }
+
+  .spec dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.45rem 1rem;
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.6;
+  }
+
+  .spec dt {
+    color: var(--text-faint);
+    font-size: 0.8rem;
+  }
+
+  .spec dd {
+    margin: 0;
+  }
+
+  .spec dd.mono {
+    font-size: 0.78rem;
+  }
+
+  .spec-actions {
+    display: grid;
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+  }
+
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .toc li {
+    margin: 0;
+  }
+
+  .toc a {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.28rem 0;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .toc a .mono {
+    font-size: 0.72rem;
+    line-height: 2;
+    color: var(--text-faint);
+  }
+
+  .toc a:hover {
+    color: var(--accent-strong);
+  }
+
+  .toc-back {
+    margin: 0.75rem 0 0;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+  }
+
+  /* ===== 本文のセクション ===== */
+  .detail-section {
+    position: relative;
+    padding-bottom: 0.5rem;
+  }
+
+  .detail-section + .detail-section {
+    margin-top: 2.5rem;
+  }
+
+  .detail-section-no {
+    margin: 0 0 0.15rem;
+    font-size: 0.74rem;
+    color: var(--accent-strong);
+  }
+
+  .detail-section h2 {
+    margin: 0 0 0.9rem;
+    font-size: 1.3rem;
+    /* 節へ移動したとき、見出しの上の節番号もヘッダーの下に見えるようにする */
+    scroll-margin-top: 1.5rem;
+  }
+
+  /* 見出しだけを拾い読みしても、何を解いたかが分かるように添える一行 */
+  .h2-sub {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .detail-list {
+    padding-left: 1.5rem;
+  }
+
+  .detail-list li::marker {
+    content: '–  ';
+    font-family: var(--font-mono);
+  }
+
+  .challenge-list {
+    list-style: none;
+    counter-reset: challenge;
+    padding: 0;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .challenge-list li {
+    counter-increment: challenge;
+    position: relative;
+    margin: 0;
+    padding: 1rem 0 1rem 2.6rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .challenge-list li::before {
+    content: counter(challenge, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 1.05rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent-strong);
+  }
+
+  .prose :global(h2) {
+    font-size: 1.3rem;
+    margin-top: 2.5rem;
   }
 
   .prose :global(table) {
@@ -155,5 +741,108 @@ const listSections = [
 
   .prose :global(th) {
     white-space: normal;
+  }
+
+  /* ===== 前後の作品・一覧へ ===== */
+  .pager {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 1rem;
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .pager-link {
+    display: grid;
+    gap: 0.2rem;
+    align-content: start;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.12s ease;
+  }
+
+  .pager-link:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .pager-link--list {
+    text-align: center;
+  }
+
+  .pager-link--next {
+    text-align: right;
+  }
+
+  .pager-label {
+    font-size: 0.74rem;
+    color: var(--text-faint);
+  }
+
+  .pager-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 40rem) {
+    .pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pager-link--list,
+    .pager-link--next {
+      text-align: left;
+    }
+  }
+
+  :global(.detail-sprite) {
+    width: 64px;
+    height: 64px;
+    margin-right: 0.25rem;
+  }
+
+  .journal-callout {
+    margin-top: 1.25rem;
+    padding: 1rem 1.15rem;
+    border-radius: 12px;
+    color: #f6f2ff;
+    background: linear-gradient(135deg, #0a1236, #1a1550 55%, #3b1f73);
+    box-shadow: 0 3px 0 #050a22;
+  }
+
+  .journal-callout-kicker {
+    margin: 0;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #ffd24a;
+  }
+
+  .journal-callout-title {
+    margin: 0.2rem 0 0.4rem;
+    font-size: 1.1rem;
+  }
+
+  .journal-callout-title a {
+    color: #ffffff;
+    text-decoration-color: #ffd24a;
+    text-underline-offset: 0.2em;
+  }
+
+  .journal-callout-text {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: #ddd4f7;
+  }
+
+  .journal-callout a:focus-visible {
+    outline-color: #ffd24a;
   }
 </style>

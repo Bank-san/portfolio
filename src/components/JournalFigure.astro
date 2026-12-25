@@ -1,0 +1,285 @@
+---
+/**
+ * 開発記の章に添える概念図。どれも説明のために描いたもので、実際のゲームの画面・地図・数値ではない。
+ * 切り替えはラジオボタン（JavaScript なしで動き、キーボードの矢印キーでも切り替えられる）。
+ */
+import FlowSteps from './FlowSteps.astro';
+
+interface Props {
+  type: 'save-flow' | 'map-3x3' | 'timing';
+  id: string;
+}
+
+const { type, id } = Astro.props;
+// 9×9 の抽象的なマス。中央の 3×3 だけを「変更後」に切り替える
+const cells = Array.from({ length: 81 }, (_, i) => {
+  const x = i % 9;
+  const y = Math.floor(i / 9);
+  const edit = x >= 3 && x <= 5 && y >= 3 && y <= 5;
+  const wall = x === 0 || y === 0 || x === 8 || y === 8;
+  return { edit, wall };
+});
+---
+
+{
+  type === 'save-flow' && (
+    <figure class="jfig">
+      <figcaption class="jfig-cap">
+        <span class="jfig-tag">概念図</span>名前を変えたセーブを読めるようにするまで
+      </figcaption>
+      <FlowSteps
+        steps={['名前を「テリー」に書き換える', '読み込むときに検査値が合わず、セーブが読めない', 'セーブの内容から二種類の検査値を計算し直す', 'PyBoy で読み込み、画面で確かめる']}
+        label="名前を変えたセーブが読めるようになるまでの流れ"
+      />
+    </figure>
+  )
+}
+
+{
+  type === 'map-3x3' && (
+    <figure class="jfig">
+      <figcaption class="jfig-cap">
+        <span class="jfig-tag">概念図</span>部屋のうち、中央の縦横3マスだけを書き換える
+      </figcaption>
+      <div class="jfig-toggle">
+        <input type="radio" name={`${id}-map`} id={`${id}-before`} class="jfig-radio jfig-r1" checked />
+        <input type="radio" name={`${id}-map`} id={`${id}-after`} class="jfig-radio jfig-r2" />
+        <div class="jfig-switch" role="presentation">
+          <label for={`${id}-before`}>書き換える前</label>
+          <label for={`${id}-after`}>書き換えた後</label>
+        </div>
+        <div class="map-grid" aria-hidden="true">
+          {cells.map((c) => (
+            <span class:list={['map-cell', { 'is-wall': c.wall, 'is-edit': c.edit }]} />
+          ))}
+        </div>
+        <p class="jfig-note jfig-note--before">部屋を 9×9 マスに単純化した模式図です。この状態では、まだどこも変えていません。</p>
+        <p class="jfig-note jfig-note--after">変えたのは中央の 9 マスだけですが、確かめるときは変えていないマスも含めて部屋全体を比べます。</p>
+      </div>
+    </figure>
+  )
+}
+
+{
+  type === 'timing' && (
+    <figure class="jfig">
+      <figcaption class="jfig-cap">
+        <span class="jfig-tag">概念図</span>二人の動作を順番に進める場合と、同時に進める場合
+      </figcaption>
+      <div class="jfig-toggle">
+        <input type="radio" name={`${id}-time`} id={`${id}-seq`} class="jfig-radio jfig-r1" checked />
+        <input type="radio" name={`${id}-time`} id={`${id}-sim`} class="jfig-radio jfig-r2" />
+        <div class="jfig-switch" role="presentation">
+          <label for={`${id}-seq`}>順番に動かす</label>
+          <label for={`${id}-sim`}>同時に動かす</label>
+        </div>
+        <div class="timeline" aria-hidden="true">
+          <div class="lane">
+            <span class="lane-name">先に動く人</span>
+            <span class="lane-track">
+              <span class="bar bar-a" />
+            </span>
+          </div>
+          <div class="lane">
+            <span class="lane-name">追いかける人</span>
+            <span class="lane-track">
+              <span class="bar bar-b" />
+            </span>
+          </div>
+          <div class="lane lane-axis">
+            <span class="lane-name" />
+            <span class="lane-track axis">時間 →</span>
+          </div>
+        </div>
+        <p class="jfig-note jfig-note--before">先に動く人が目的地に着いてから、追いかける人が歩き出します。最後に着く場所は同じですが、二人が同時に動いている時間はありません。</p>
+        <p class="jfig-note jfig-note--after">画面が一コマ進むごとに、二人分の動作を少しずつ進めます。先に動く人が去っていく途中で、追いかける人が歩き出します。</p>
+      </div>
+    </figure>
+  )
+}
+
+<style>
+  .jfig {
+    margin: 2rem 0;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--j-line, var(--border));
+    border-radius: var(--radius-lg);
+    background: var(--j-panel, var(--surface));
+  }
+
+  .jfig-cap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+    margin-bottom: 1rem;
+    font-weight: 700;
+    line-height: 1.55;
+  }
+
+  .jfig-tag {
+    padding: 0.05rem 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--j-gold-ink, var(--text-muted));
+  }
+
+  .jfig-radio {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .jfig-switch {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 1rem;
+    padding: 3px;
+    border: 1px solid var(--j-line, var(--border-strong));
+    border-radius: 8px;
+  }
+
+  .jfig-switch label {
+    flex: 1;
+    padding: 0.45rem 0.5rem;
+    border-radius: 5px;
+    text-align: center;
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.4;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .jfig-r1:checked ~ .jfig-switch label:first-child,
+  .jfig-r2:checked ~ .jfig-switch label:last-child {
+    background: var(--j-gold, var(--accent));
+    color: #160f2e;
+  }
+
+  .jfig-r1:focus-visible ~ .jfig-switch label:first-child,
+  .jfig-r2:focus-visible ~ .jfig-switch label:last-child {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .jfig-note {
+    margin: 0.9rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.75;
+  }
+
+  .jfig-r1:checked ~ .jfig-note--after,
+  .jfig-r2:checked ~ .jfig-note--before {
+    display: none;
+  }
+
+  /* ===== 3×3 の地図 ===== */
+  .map-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 3px;
+    width: min(100%, 18rem);
+    margin: 0 auto;
+  }
+
+  .map-cell {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: #2a3a7a;
+  }
+
+  .map-cell.is-wall {
+    background: #121a46;
+  }
+
+  .map-cell.is-edit {
+    outline: 2px dashed var(--j-gold, #ffda37);
+    outline-offset: -2px;
+  }
+
+  .jfig-r2:checked ~ .map-grid .map-cell.is-edit {
+    background: #ffda37;
+    outline-style: solid;
+    outline-color: #fff2a8;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .map-cell,
+    .bar {
+      transition:
+        background-color 0.25s ease,
+        left 0.35s ease,
+        width 0.35s ease;
+    }
+  }
+
+  /* ===== 二人の時間図 ===== */
+  .timeline {
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .lane {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.84rem;
+  }
+
+  .lane-track {
+    position: relative;
+    height: 1.3rem;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .lane-track.axis {
+    height: auto;
+    background: none;
+    border-top: 1px solid var(--j-line, var(--border-strong));
+    padding-top: 0.2rem;
+    font-size: 0.76rem;
+    color: var(--j-muted, var(--text-muted));
+  }
+
+  .bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 4px;
+  }
+
+  .bar-a {
+    left: 0;
+    width: 48%;
+    background: #b98cff;
+  }
+
+  .bar-b {
+    left: 50%;
+    width: 48%;
+    background: #ffda37;
+  }
+
+  .jfig-r2:checked ~ .timeline .bar-a {
+    width: 62%;
+  }
+
+  .jfig-r2:checked ~ .timeline .bar-b {
+    left: 24%;
+    width: 62%;
+  }
+
+  @media (max-width: 26rem) {
+    .lane {
+      grid-template-columns: 5rem minmax(0, 1fr);
+      font-size: 0.78rem;
+    }
+  }
+</style>
