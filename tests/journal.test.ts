@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { JOURNALS } from '../src/data/journal';
 import { SPRITES } from '../src/data/sprites';
-import { FEATURED } from '../src/data/home';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const worksDir = join(root, 'src/content/works');
@@ -69,8 +68,10 @@ describe('作品のドット絵', () => {
     for (const f of files) expect(existsSync(join(root, 'public/sprites', f)), f).toBe(true);
   });
 
-  it('代表作のヤドカリ（ハックロム）とハムスター（おうちOS）は同じ扱いで並べる', () => {
-    expect(FEATURED.map((f) => SPRITES[f.work].animal)).toEqual(['ヤドカリ', 'ハムスター']);
+  it('ヤドカリ（ハックロム）とハムスター（おうちOS）を一覧と詳細に残す', () => {
+    expect(['gbc-romhack-toolchain', 'ouchi-os'].map((id) => SPRITES[id].animal)).toEqual(['ヤドカリ', 'ハムスター']);
+    expect(read('src/components/WorkIndex.astro')).toContain('PixelSprite');
+    expect(read('src/pages/works/[slug].astro')).toContain('PixelSprite');
   });
 
   it('ドット絵は 32×32 の PNG で、拡大は整数倍だけ', () => {
