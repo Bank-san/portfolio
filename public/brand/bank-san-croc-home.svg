@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="50" viewBox="0 0 88 50" role="img" aria-label="Bank-san">
+<title>Bank-san</title>
+<g shape-rendering="crispEdges">
+<g fill="#080F30">
+<path fill="#00E68B" d="M2 26h6v6H2zM9 20h6v6H9zM9 32h6v6H9z"/>
+<path stroke="#7DB3FF" stroke-width="1.4" paint-order="stroke" d="M16 11h1v-1h1V9h1V8h1V7h1V6h1V5h1V4h1V3H29V2H39V1H48V2H49V3H50V4H51V11H58V9h1V8h1V7h4v1h2V7h1V6h2V5h4v1h2v1h1v2h1v6h-1v1h-1v1H73V23H72V24H68V25H66V26H62V27H60V28H56V29H54V30H50V31H48V32H44V31H42V29H40V30H37V31H36V34H37V35H38V36H39V37H40V38H42V35H55V36H64V37H67V42H68V47H67V48H65V49H26v-1h-2v-1h-1v-1h-1v-1h-3v-1h-2v-1h-1Z"/>
+<path fill="#2058FF" d="M19 12h1v-1h1v-1h1V9h1V8h1V7h1V6h1V5H36V4H47V5H48V13H49V14H55V13H60V11H61V11h1v-1h2v1h1v1h3v-1h1V9h1V8h2v1h1v1h1v4h-1V15H70v1H67v1H64v1H61v1H58v1H55v1H52v1H49v1H46v1H43v1H40v1H37v1H35v1H34v1H33v5h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H55v1H64v1H65V46H27v-1h-1v-1h-1v-1h-1v-1h-4v-1h-1Z"/>
+<path d="M18 16h7v1h1v1h-1v1h-7zm0 6h7v1h1v1h-1v1h-7zm0 6h7v1h1v1h-1v1h-7z"/>
+<path d="M37 17h3v1h1v1h1v4h-1v1h-1v1h-3v-1h-1v-1h-1v-4h1v-1h1z"/>
+<g fill="#FFCE09">
+<path d="M26 8h1V7h9V6h8v1h1v4h-1v1h-9v1h-8v-1h-1z"/>
+<path d="M44 27h2v-1h2v4h-4zM50 25h2v-1h2v4h-4zM56 23h2v-1h2v4h-4zM62 21h2v-1h2v4h-4zM68 19h2v-1h1v4h-3z"/>
+
+</g>
+<path stroke="#7DB3FF" stroke-width="1.4" paint-order="stroke" d="M66 24h7v1h2v1h1v1h1v2h1v7h-1v2h-1v1h-1v1h-2v1h-7v-1h-2v-1h-1v-1h-1v-2h-1v-7h1v-2h1v-1h1v-1h2z"/>
+<path fill="#FFCE09" d="M67 26h5v1h2v2h1v1h1v5h-1v2h-1v1h-2v1h-5v-1h-2v-1h-1v-2h-1v-5h1v-1h1v-2h2z"/>
+<path d="M69 28h1v1h2v1h1v1h-5v1h4v1h1v2h-1v1h-2v1h-1v-1h-2v-1h-1v-1h5v-1h-4v-1h-1v-2h1v-1h2z"/>
+<path fill="#23EFDD" d="M77 23h1v-1h1v-1h1v-1h2v1h1v1h-1v1h-1v1h-1v1h-2v-1h-1zM81 28h2v-1h3v1h1v2h-2v1h-4zM80 34h3v1h2v1h1v2h-3v-1h-2v-1h-1z"/>
+<path fill="#FFCE09" d="M44 37h4v4h-4zM50 37h4v4h-4zM56 38h4v4h-4zM62 38h3v4h-3z"/></g></g>
+</svg>
