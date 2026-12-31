@@ -90,6 +90,14 @@ const works = defineCollection({
       alt: z.string().min(1),
       caption: z.string().min(1),
     })).optional(),
+    /** 独自に制作した技術説明図。ゲーム画面・素材などの転載は不可 */
+    diagrams: z.array(z.object({
+      src: z.string().regex(/^\/works\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/),
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+      alt: z.string().min(1),
+      caption: z.string().min(1),
+    })).optional(),
     demo: z.string().nullish(),
     source: z.url().nullish(),
     /**
