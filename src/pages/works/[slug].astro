@@ -307,6 +307,21 @@ const journal = journalForWork(work.id);
           })
         }
 
+        {data.diagrams && data.diagrams.length > 0 && (
+          <section class="detail-section work-photos" aria-labelledby="work-diagrams-title">
+            <h2 id="work-diagrams-title">開発の仕組みを図で見る</h2>
+            <p class="photo-note">技術説明用の独自制作図です。実際のゲーム画面・画像素材ではありません。</p>
+            <div class="photo-grid diagram-grid">
+              {data.diagrams.map((diagram) => (
+                <figure class="work-photo">
+                  <img src={withBase(diagram.src)} alt={diagram.alt} width={diagram.width} height={diagram.height} loading="lazy" decoding="async" />
+                  <figcaption>{diagram.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
         {data.photos && data.photos.length > 0 && (
           <section class="detail-section work-photos" aria-labelledby="work-photos-title">
             <h2 id="work-photos-title">分解・基板調査の記録</h2>
@@ -759,6 +774,11 @@ const journal = journalForWork(work.id);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
     align-items: start;
+  }
+
+  /* One image per row keeps the annotations legible at all viewport widths. */
+  .diagram-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .work-photo {
