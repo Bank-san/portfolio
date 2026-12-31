@@ -62,7 +62,7 @@ describe('開発記（ブログ形式の特集）', () => {
 });
 
 describe('作品のドット絵', () => {
-  it('掲載している12作品すべてに、別々のドット絵を割り当てる', () => {
+  it('掲載している13作品すべてに、別々のドット絵を割り当てる', () => {
     expect(Object.keys(SPRITES).sort()).toEqual([...workIds].sort());
     const files = Object.values(SPRITES).map((s) => s.file);
     expect(new Set(files).size).toBe(files.length);
@@ -101,7 +101,7 @@ describe('デザインのページ', () => {
 
   it('作品（制作実績）の数に入れない', () => {
     expect(workIds).not.toContain('design');
-    expect(workIds.length).toBe(12);
+    expect(workIds.length).toBe(13);
   });
 
   it('画像からメタデータ（撮影・編集情報や来歴情報）を取り除いている', () => {
