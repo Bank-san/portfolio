@@ -307,6 +307,20 @@ const journal = journalForWork(work.id);
           })
         }
 
+        {data.photos && data.photos.length > 0 && (
+          <section class="detail-section work-photos" aria-labelledby="work-photos-title">
+            <h2 id="work-photos-title">分解・基板調査の記録</h2>
+            <p class="photo-note">実機の撮影写真です。個体番号などの識別情報を伏せて掲載しています。</p>
+            <div class="photo-grid">
+              {data.photos.map((photo) => (
+                <figure class="work-photo">
+                  <img src={withBase(photo.src)} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
+                  <figcaption>{photo.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
         <div class="prose">
           <Content />
         </div>
@@ -728,6 +742,53 @@ const journal = journalForWork(work.id);
     font-family: var(--font-mono);
     font-size: 0.78rem;
     color: var(--accent-strong);
+  }
+
+  .work-photos {
+    margin-top: 2.5rem;
+  }
+
+  .photo-note {
+    color: var(--text-muted);
+    font-size: 0.86rem;
+    margin: 0 0 1rem;
+  }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .work-photo {
+    margin: 0;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .work-photo:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .work-photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .work-photo figcaption {
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    line-height: 1.7;
+    padding: 0.65rem 0.85rem 0.8rem;
+  }
+
+  @media (max-width: 40rem) {
+    .photo-grid { grid-template-columns: minmax(0, 1fr); }
   }
 
   .prose :global(h2) {

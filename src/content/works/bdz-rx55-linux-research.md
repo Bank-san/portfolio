@@ -24,6 +24,22 @@ verification:
   - HDD末尾の約702MBは別の読み取り結果と照合し、全件一致しました。HDD全体の完全性や起動可能性を保証するものではありません。
   - HDDを外しても本体がエラー表示することを確認しました。本体側に起動処理がある証拠ですが、OS全体が基板上にあるとは断定できません。
 aiUsage: AIと分担し、公開資料の読み解き、読み取り専用検査の設計、結果の再検証、未確認事項の整理を行いました。実機の状態と推測を混同しないことを重視しました。
+photos:
+  - src: /works/rx55/disassembled-overview.webp
+    width: 868
+    height: 1120
+    alt: カバーを外したBDZ-RX55の内部。光学ドライブと複数の基板、赤いSATAケーブルが見える。
+    caption: 01 分解直後の内部。HDDだけでなく、本体側の構成も観察しました。
+  - src: /works/rx55/main-board.webp
+    width: 993
+    height: 963
+    alt: 大きなアルミ製の放熱板、周辺のICと複数のコネクターがある基板。
+    caption: 02 放熱板周辺の基板。起動に関わる部品を探しましたが、OSの保存場所は特定できませんでした。
+  - src: /works/rx55/board-connectors.webp
+    width: 1120
+    height: 839
+    alt: 基板間を接続する2つの多ピンコネクターと大型ICの拡大写真。
+    caption: 03 基板間の接続部。受信部の再利用を考え、コネクターや基板の表記を記録しました。電気仕様は未確認です。
 sourcePublic: false
 sourceNote: 調査記録は非公開で管理しています。
 ---
