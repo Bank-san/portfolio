@@ -82,6 +82,14 @@ const works = defineCollection({
       .nullish(),
     /** 詳細ページの冒頭に添える説明図（文字と罫線だけで描く。画像は使わない） */
     figure: z.enum(['qr-repeat']).nullish(),
+    /** 実機調査写真。公開用に処理したローカル画像のみを指定する */
+    photos: z.array(z.object({
+      src: z.string().regex(/^\/works\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/),
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+      alt: z.string().min(1),
+      caption: z.string().min(1),
+    })).optional(),
     demo: z.string().nullish(),
     source: z.url().nullish(),
     /**
