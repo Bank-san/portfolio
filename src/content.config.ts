@@ -36,6 +36,8 @@ const works = defineCollection({
     publishedAt: z.coerce.date(),
     /** 一覧での並び順（小さいほど上） */
     order: z.number().default(100),
+    /** 区分別の並びとは別に、既存の目次番号を保って末尾に追加するか */
+    appendToIndex: z.boolean().default(false),
     tags: z.array(z.string()).default([]),
     tech: z.array(z.string()).default([]),
     /**
@@ -119,7 +121,7 @@ const journal = defineCollection({
       )
       .default([]),
     /** 章に添える概念図 */
-    figure: z.enum(['save-flow', 'map-3x3', 'timing']).nullish(),
+    figure: z.enum(['save-flow', 'map-3x3', 'timing', 'edge', 'verify']).nullish(),
   }),
 });
 

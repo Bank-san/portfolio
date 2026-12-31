@@ -10,6 +10,7 @@ export interface Sprite {
 }
 
 export const SPRITES: Record<string, Sprite> = {
+  'mushiking-gba-drop-research': { file: '12-ladybird.png', animal: 'テントウムシ', motif: '棒グラフのボード' },
   'gbc-romhack-toolchain': { file: '01-hermit-crab.png', animal: 'ヤドカリ', motif: 'カートリッジの殻' },
   'ouchi-os': { file: '02-hamster.png', animal: 'ハムスター', motif: '食材の入った買い物かご' },
   'speaker-diarization-script': { file: '03-whale.png', animal: 'クジラ', motif: '音声波形を映すヘッドホン' },
@@ -25,6 +26,7 @@ export const SPRITES: Record<string, Sprite> = {
 
 /** 一覧の「開いたとき」の色（キャラクターごとの差し色。面と線にだけ使い、文字色には使わない） */
 export const SPRITE_TONES: Record<string, string> = {
+  'mushiking-gba-drop-research': '#ff9180',
   'gbc-romhack-toolchain': '#ca94ff',
   'ouchi-os': '#ffbf63',
   'speaker-diarization-script': '#5fd7ff',

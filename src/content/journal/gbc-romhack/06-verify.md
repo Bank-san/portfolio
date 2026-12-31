@@ -3,6 +3,7 @@ series: gbc-romhack
 chapter: 6
 title: 画面の比較と通しプレイ
 when: 2026年8月〜9月
+figure: verify
 tools:
   - { name: verify_visual.py, kind: own, use: 途中の画面を保存し、表示された文字を調べる }
   - { name: PyBoy, kind: ready, use: Python から操作できるエミュレーター }

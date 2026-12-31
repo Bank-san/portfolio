@@ -18,12 +18,14 @@ interface Props {
 }
 
 const { works, label, listAnchors = false } = Astro.props;
-const no = (i: number) => String(i + 1).padStart(2, '0');
+const entries = [...works]
+  .sort((a, b) => Number(a.data.appendToIndex) - Number(b.data.appendToIndex))
+  .map((work, i) => ({ work, number: i + 1 }));
 ---
 
 <ol class="work-index" aria-label={label}>
   {
-    works.map((w, i) => {
+    entries.map(({ work: w, number }) => {
       const sprite = spriteOf(w.id);
       const detail = hasDetailPage(w);
       const journal = journalForWork(w.id);
@@ -35,7 +37,7 @@ const no = (i: number) => String(i + 1).padStart(2, '0');
               <PixelSprite work={w.id} scale={2} class="work-index-ico" />
               <span class="work-index-meta">
                 <small>
-                  <span class="mono">{no(i)}</span>
+                  <span class="mono">{String(number).padStart(2, '0')}</span>
                   {sprite.animal}
                 </small>
                 <span class="work-index-title">{name}</span>

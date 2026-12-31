@@ -1,3 +1,5 @@
+import { mushiking } from './mushiking';
+
 /**
  * 開発記（ブログ形式の特集）のシリーズ。章の本文は src/content/journal/<id>/ に Markdown で置き、
  * ファイルを足すと目次・前後の移動に自動で加わる。作品（制作実績）とは別に数え、作品数には含めない。
@@ -35,7 +37,8 @@ export const JOURNALS: JournalSeries[] = [
   },
 ];
 
-export function journalForWork(workId: string): JournalSeries | undefined {
+export function journalForWork(workId: string) {
+  if (workId === mushiking.work) return mushiking;
   return JOURNALS.find((j) => j.work === workId);
 }
 

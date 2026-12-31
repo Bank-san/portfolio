@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DropChart from '../../components/DropChart.astro';
+import { mushiking } from '../../data/mushiking';
+import { withBase } from '../../lib/url';
+const repo = 'https://github.com/Bank-san/mushiking-gba-drop-research';
+const file = (path: string) => repo + '/blob/main/' + path;
+---
+<BaseLayout title={mushiking.title} description={mushiking.description}>
+  <article>
+    <a href={withBase('/journal/')}>← 開発記一覧</a>
+    <header>
+      <p class="small">個人開発・技術調査　{mushiking.period}</p>
+      <h1>ムシキングGBA <span>カード排出ロジックの解析・検証</span></h1>
+      <p>レアカードが欲しいとき、対戦場所や相手を変えると出やすくなるのだろうか。子どもの頃から遊んできた『甲虫王者ムシキング グレイテストチャンピオンへの道』で調べてみた。</p>
+      <p>ストーリーの抽選で確かめられたのは、<strong>ゲーム内の日付によって確率が変わる</strong>ことだった。たとえばギラファノコギリクワガタは、2005年9月には6,000分の1。10月に入ると6,000分の3になる。</p>
+    </header>
+    <DropChart />
+    <section>
+      <h2>88種のカードに、いくつずつ番号を割り当てるか</h2>
+      <p>まず、自己所有の日本版GBAソフトのデータ（ROM、32 MiB）を、ゲームを動かさずに調べた。こうした静的解析で、乱数を作る仕組み「MT19937」と、カードを選ぶ処理、カードごとの「重み」の表が見つかった。</p>
+      <p>抽選をくじにたとえると、番号は1から6,000まである。各カードに割り当てる番号の数が重みだ。Pythonでこの表を取り出して集計すると、虫42種、通常技36種、究極技10種で計88種。物語の年月に応じて、使う列がA、B、Cと切り替わる。表にはD列もあるが、今回の経路で使う場面は見つからなかった。</p>
+      <p>後期の「強さ200」の虫は6種とも重みが5。どれかが出ればよいなら30/6,000（0.50%）だが、特定の1種に絞ると5/6,000になる。図の数字はこの1種分だ。</p>
+    </section>
+    <section>
+      <h2>同じ乱数で、相手や場所を変えたら</h2>
+      <p>表の読み方を確かめるため、別に作った確率モデルで次に出るカードの番号を予測した。GBAの動きを再現するエミュレーター「mGBA」で、CPUに抽選処理だけを直接実行させ、一つずつ答えを合わせた。</p>
+      <figure>
+        <figcaption>抽選処理を直接呼び出した40,000回の内訳</figcaption>
+        <div class="parts"><span>A</span><span>B</span><span>C</span><span>対比較</span></div>
+        <p>3期で各10,000回と、条件を変えた10組で各1,000回。全件でモデルの予測と一致した。</p>
+      </figure>
+      <p>このうち対比較では、後期の最初の1,000回を基準にした。乱数が同じ順に出るようにして、場所を変えた6条件、相手を変えた1条件、コイン残数を変えた2条件、初期モードを変えた1条件をそれぞれ基準と比べた。どの組もカードの番号が順番まで一致した。</p>
+      <p>同じ乱数を使い回しているので、独立した40,000回の対戦として出現率を推定することはできない。この試験ではコインも消費しない。無料イベントや特殊な対戦で別の報酬が選ばれるかは、この比較ではわからない。</p>
+    </section>
+    <section>
+      <h2>受付を通ってカードを受け取るまで</h2>
+      <p>次に、mGBAのゲーム画面で受け取りを確認した。調査用にコインを3枚から500枚に増やし、日付は通常の操作で2005年7月17日まで進めた。ブラック博士との対戦受付で、戦闘が始まる前にカードの取得画面が出た。</p>
+      <figure>
+        <figcaption>同じ受付直前の状態から分けた3通り</figcaption>
+        <dl>
+          <dt>7月17日　自然に進めた日付で再生</dt><dd>サイドロックボム</dd>
+          <dt>10月2日　日付を編集</dt><dd>トルネードスロー</dd>
+          <dt>翌1月1日　日付を編集</dt><dd>サイドスクリュースロー</dd>
+        </dl>
+        <strong>各回ともコインは506枚から505枚に減り、受け取ったカードの所持数は0枚から1枚に増えた。</strong>
+      </figure>
+      <p>中期と後期は、作業用メモリ（RAM）の日付を診断用に変更した。画面の日付表示と、そこまで自然に進めた場合の結果は未確認だ。最初の7月分は同じ1件を再生したので、重ねて数えていない。</p>
+    </section>
+    <section>
+      <h2>2011年に公開された記録と比べる</h2>
+      <p>第三者が公開した<a href="https://www2u.biglobe.ne.jp/kakeru/gba/adv/mushiking_tips.htm">「獲得カード実測データ＠ブラック博士」</a>には、サカエヤでの2,534枚の記録がある。強さ200の6種を合わせると16枚（約0.631%）、強さ180は79枚（約3.118%）だった。</p>
+      <p>後期の理論値はそれぞれ0.50%と3.00%。実測の割合はこれと整合する。ここで比べているのは集計した割合で、1回ずつの結果や、ほかの場所や相手との違いまでは確かめられない。</p>
+    </section>
+    <footer>
+      <h2>調査資料</h2>
+      <a href={repo}>Bank-san/mushiking-gba-drop-research（GitHub）</a>
+      <ul>
+        <li><a href={file('data/card_weights.csv')}>カード別の重み</a>・<a href={file('data/expected_totals.csv')}>グループ別の集計</a></li>
+        <li><a href={file('docs/static-analysis.md')}>日付と抽選の仕組み</a>・<a href={file('docs/native-selector.md')}>CPUでの照合記録</a></li>
+        <li><a href={file('docs/normal-play-observation.md')}>受付での観察と日付編集の記録</a></li>
+      </ul>
+      <a href={withBase(`/works/${mushiking.work}/`)}>作品詳細で自作ツールと検証の概要を見る →</a>
+    </footer>
+  </article>
+</BaseLayout>
+<style>
+  article { max-width: 42rem; margin:auto; line-height: 1.95; overflow-wrap:anywhere; }
+  header, section, footer { margin: 2rem 0; }
+  h1 span { display:block; }
+  h1, h2 { text-wrap:balance; line-height:1.45; }
+  h2 { font-size:clamp(1.25rem,4vw,1.55rem); }
+  .small, dt { color:var(--text-muted); }
+  figure { margin:1.6rem 0; padding:1rem; background:var(--surface); border:1px solid var(--border-strong); border-radius:12px; }
+  figcaption, dd { font-weight:700; }
+  dd { margin:0 0 .6rem; }
+  dt { font-size:.9rem; border-top:1px solid var(--border); padding-top:.45rem; }
+  .parts { display:grid; grid-template-columns:repeat(4,1fr); gap:3px; margin:1rem 0; }
+  .parts span { text-align:center; background:var(--accent-soft); font-weight:bold; font-size:.9rem; }
+  .parts span:last-child { background:var(--accent); color:var(--on-accent); }
+  figure p { margin:0; }
+  footer { border-top:1px solid var(--border-strong); padding-top:1rem; }
+</style>

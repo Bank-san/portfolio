@@ -1,0 +1,107 @@
+---
+import { cards, periods, percent } from '../data/mushiking';
+---
+<figure id="drop-chart">
+  <figcaption>このカードが1回の抽選で出る確率</figcaption>
+  <p>物語の中の年月を動かして比べます。実際の暦とは連動しません。</p>
+  <div id="controls" hidden>
+    <label for="card">カードを選ぶ</label>
+    <select id="card">{cards.map(card => <option>{card.name}</option>)}</select>
+    <div class="date">
+      <button id="prev" type="button">前月</button>
+      <strong id="month"></strong>
+      <button id="next" type="button">翌月</button>
+    </div>
+    <input aria-label="ゲーム内の年月" id="calendar" type="range" min="0" max="12" value="2" />
+    <div class="ruler" aria-hidden="true"><span>A</span><span>B</span><span>C</span></div>
+    <div class="jump">
+      {['9月','10月','12月','翌1月'].map((name,i) => <button type="button" data-month={[2,3,5,6][i]}>{name}</button>)}
+    </div>
+    <div aria-live="polite" aria-atomic="true" class="result">
+      <span id="phase"></span><b id="chance"></b><span id="ratio"></span>
+    </div>
+    <div class="track" aria-hidden="true"><div id="fill"></div></div>
+    <div class="scale"><span>0%</span><span id="ceiling"></span></div>
+  </div>
+  <table>
+    <caption>期間別の理論値（各カード1種）</caption>
+    <thead><tr><th scope="col">期間</th><th scope="col">重み</th><th scope="col">確率</th></tr></thead>
+    {cards.map(card => <tbody>
+      <tr><th colspan="3" scope="rowgroup">{card.name}</th></tr>
+      {card.weights.map((w,i) => <tr data-weight={w}>
+        <th scope="row"><strong>{'ABC'[i]}</strong> {periods[i]}</th>
+        <td>{w}</td><td>{percent(w)}</td>
+      </tr>)}
+    </tbody>)}
+  </table>
+  <p>理論値はカードの重みを各期の合計6,000で割り、百分率で小数第4位まで表示。棒の右端は選んだカードの3期間の最大値です。日単位の境界は未確認です。</p>
+  <small>出典　Bank-san / mushiking-gba-drop-research<br />README・data/card_weights.csv</small>
+</figure>
+<script is:inline>
+  (() => {
+    const chart = document.getElementById('drop-chart');
+    const get = id => chart.querySelector('#' + id);
+    const slider = get('calendar');
+    const select = get('card');
+    const groups = [...chart.querySelectorAll('tbody')];
+    function update() {
+      const offset = Number(slider.value);
+      const phase = offset < 3 ? 0 : offset < 6 ? 1 : 2;
+      const date = (offset < 6 ? '2005年' : '2006年') + ((offset + 6) % 12 + 1) + '月';
+      const group = groups[select.selectedIndex];
+      const rows = [...group.querySelectorAll('[data-weight]')];
+      const current = rows[phase];
+      const largest = rows.reduce((a,b) => +a.dataset.weight > +b.dataset.weight ? a : b);
+      get('month').textContent = date;
+      slider.setAttribute('aria-valuetext', date);
+      get('prev').disabled = offset === 0;
+      get('next').disabled = offset === 12;
+      get('phase').textContent = 'ABC'[phase] + '期';
+      get('chance').textContent = current.cells[2].textContent;
+      get('ratio').textContent = current.dataset.weight + ' / 6,000';
+      get('fill').style.width = 100 * current.dataset.weight / largest.dataset.weight + '%';
+      get('ceiling').textContent = largest.cells[2].textContent;
+      groups.forEach(body => body.hidden = body !== group);
+      rows.forEach(row => row.setAttribute('aria-current', String(row === current)));
+    }
+    slider.oninput = select.onchange = update;
+    get('prev').onclick = () => { slider.stepDown(); update(); };
+    get('next').onclick = () => { slider.stepUp(); update(); };
+    chart.querySelectorAll('[data-month]').forEach(button => {
+      button.onclick = () => { slider.value = button.dataset.month; update(); };
+    });
+    update();
+    get('controls').hidden = false;
+  })();
+</script>
+<style>
+  #drop-chart { margin: 1.5rem auto; background: var(--surface); border: 1px solid var(--accent-line); padding: clamp(.8rem,3vw,1.7rem); border-radius: 16px; font-variant-numeric: tabular-nums; line-height: 1.6; }
+  [hidden] { display: none; }
+  figcaption { font-size: 1.18rem; font-weight: 750; }
+  p, label, small, .scale { font-size: .86rem; color: var(--text-muted); overflow-wrap: anywhere; }
+  select, button { font: inherit; color: var(--text); background: var(--surface-raised); border: 1px solid var(--accent-line); border-radius: .5rem; min-height: 44px; cursor: pointer; }
+  select { display: block; width: 100%; padding: .3em; margin: .25rem 0 1rem; font-size: 1rem; }
+  button { padding: .25em .6em; font-size: .9rem; font-weight: 650; }
+  button:disabled { opacity: .45; cursor: default; }
+  button:enabled:hover { background: var(--accent-soft); }
+  :is(button,select,input):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .date,.result,.scale { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.3rem; }
+  input { width: 100%; height: 44px; accent-color: var(--accent); margin: 0; display: block; cursor: pointer; }
+  .ruler,.jump { display:grid; gap:4px; grid-template-columns: 5fr 6fr 13fr; text-align:center; font: bold .8rem/1.7 monospace; }
+  .ruler span { background: var(--accent-soft); border-top: 2px solid var(--accent); }
+  .jump { grid-template-columns: repeat(4,1fr); margin: .75rem 0; }
+  .jump button { padding-inline: .1rem; }
+  .result { margin-top:1.25rem; font-size:.92rem; }
+  b { font-size: clamp(1.45rem,5vw,2rem); color:var(--accent); }
+  .track { background:var(--accent-soft); margin: .4rem 0; }
+  #fill { height: 1rem; background:var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:clamp(.75rem,2vw,.94rem); margin-top:1rem; }
+  table + p { margin-top:.8rem; }
+  caption, th { text-align:left; font-weight:500; }
+  th { white-space:normal; background:transparent; font-size:inherit; }
+  th,td,tbody tr:last-child td { border-bottom:1px solid var(--accent-line); padding:.45em .1em; }
+  td,thead th:not(:first-child) { text-align:right; }
+  th[colspan] { font-weight:bold; }
+  tr[aria-current=true] { background:var(--accent-soft); color:var(--accent); }
+  tr[aria-current=true] th { font-weight:800; box-shadow: inset 3px 0 var(--accent); padding-left:.5em; }
+</style>

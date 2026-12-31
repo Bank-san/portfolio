@@ -129,7 +129,8 @@ const journal = journalForWork(work.id);
                 <a href={withBase(`/journal/${journal.id}/`)}>{journal.shortTitle}</a>
               </h2>
               <p class="journal-callout-text">
-                このページはツールの仕組みと技術のまとめです。文字、セーブ、マップ、人物の動き、画面の端、動作確認を、作業を進めた順に振り返った読み物は開発記にあります。
+                {journal.id === 'mushiking-gba' ? journal.description :
+                  'このページはツールの仕組みと技術のまとめです。文字、セーブ、マップ、人物の動き、画面の端、動作確認を、作業を進めた順に振り返った読み物は開発記にあります。'}
               </p>
             </aside>
           )

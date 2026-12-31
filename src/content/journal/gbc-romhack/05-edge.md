@@ -3,6 +3,7 @@ series: gbc-romhack
 chapter: 5
 title: 画面の下端に黒い帯を入れる
 when: 2026年9月27日〜30日
+figure: edge
 tools:
   - { name: 歩ける範囲の調整, kind: own, use: 人が黒い帯の中へ入らないようにする }
   - { name: 画面の描き直しの処理, kind: own, use: スクロールしたときに古い地形を残さない }

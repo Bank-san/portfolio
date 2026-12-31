@@ -6,7 +6,7 @@
 import FlowSteps from './FlowSteps.astro';
 
 interface Props {
-  type: 'save-flow' | 'map-3x3' | 'timing';
+  type: 'save-flow' | 'map-3x3' | 'timing' | 'edge' | 'verify';
   id: string;
 }
 
@@ -98,7 +98,44 @@ const cells = Array.from({ length: 81 }, (_, i) => {
   )
 }
 
+{
+  type === 'edge' && (
+    <figure class="jfig edge">
+      <figcaption class="jfig-cap"><span class="jfig-tag">概念図</span>黒い帯と、歩ける範囲の境目</figcaption>
+      <div class="pair">
+        {['帯を重ねただけ', '移動範囲を調整'].map((label,i) => (
+          <div>
+            <strong>{label}</strong>
+            <div class="field" aria-hidden="true">
+              <span>↓</span>
+              <span class:list={{ adjusted: i }}>●</span>
+            </div>
+            {i ? '帯の手前で止まる' : '帯の中に人が隠れる'}
+          </div>
+        ))}
+      </div>
+      <p class="jfig-note">丸は人の位置です。左の点線は帯に隠れた位置を示します。端を壁でふさぐと、隣のマップへの移動まで止まってしまいます。</p>
+    </figure>
+  )
+}
+{
+  type === 'verify' && (
+    <figure class="jfig">
+      <figcaption class="jfig-cap"><span class="jfig-tag">確認の流れ</span>部屋の中の一枚からは見えないこと</figcaption>
+      <FlowSteps label="移動と静止画で確かめる範囲" steps={['隣の部屋から歩いて入れるか', 'イベント直後の画像で立ち位置と向きを見る', '十字キーで歩き出せるか', '来た道を引き返せるか']} />
+      <p class="jfig-note">部屋の中から始めると、最初の移動を試せません。画像だけで確かめられるのは2番目です。</p>
+    </figure>
+  )
+}
+
 <style>
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; font-size:clamp(.75rem,2vw,.95rem); text-align:center; }
+  .field { margin:.5rem 0; border:1px solid var(--border-strong); background:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px),var(--accent-soft); background-size:20% 25%; height:8rem; position:relative; color:var(--accent); font:bold 1.45rem/2rem sans-serif; }
+  .field::before { content:''; position:absolute; inset:75% 0 0; background:#030508; }
+  .field span { position:absolute; left:50%; transform:translateX(-50%); top:25%; }
+  .field span:last-child { top:75%; color:transparent; border:2px dashed white; border-radius:50%; width:1.25rem; height:1.25rem; margin-top:.375rem; }
+  .field span.adjusted { top:50%; border:none; color:inherit; height:auto; width:auto; margin:0; }
+
   .jfig {
     margin: 2rem 0;
     padding: clamp(1rem, 3vw, 1.5rem);
