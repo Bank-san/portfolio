@@ -7,10 +7,10 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const article = readFileSync(join(root, 'src/content/works/bdz-rx55-linux-research.md'), 'utf8');
 
 describe('RX55の実機調査写真', () => {
-  it('3枚の公開用画像だけが参照され、実機固有情報や元画像名が記事に残らない', () => {
+  it('5枚の公開用画像だけが参照され、実機固有情報や元画像名が記事に残らない', () => {
     const refs = [...article.matchAll(/^  - src: (\/works\/rx55\/[a-z-]+\.webp)\n    width: (\d+)\n    height: (\d+)\n    alt: (.+)\n    caption: (.+)$/gm)];
-    expect(refs).toHaveLength(3);
-    expect(new Set(refs.map((ref) => ref[1])).size).toBe(3);
+    expect(refs).toHaveLength(5);
+    expect(new Set(refs.map((ref) => ref[1])).size).toBe(5);
     expect(readdirSync(join(root, 'public/works/rx55')).sort()).toEqual(
       refs.map((ref) => ref[1].split('/').at(-1)).sort(),
     );
@@ -18,6 +18,17 @@ describe('RX55の実機調査写真', () => {
     expect(article).toContain('独自OSの起動には至らず');
     expect(article).toContain('OSの保存場所は特定できませんでした');
     expect(article).toContain('sourcePublic: false');
+  });
+
+  it('型番・部品の公開資料と実機の未検証事項を区別する', () => {
+    for (const marking of ['CXD4702AGB', 'RTL8110SCL', 'SiI9134CTU', 'ADSP-21367', 'CXD9957GF', 'IC601', 'SUT-TJ201Z']) {
+      expect(article).toContain(marking);
+    }
+    expect(article).toContain('CPUのアーキテクチャ、起動処理の担当は未確認');
+    expect(article).toContain('正確な型番と実際に認識される容量は未確認');
+    expect(article).toContain('実際の信号形式・電気仕様・独立したチューナー制御は未検証');
+    expect(article).toContain('IC601にどんな情報が入っているかを読み出して確認したわけではありません');
+    expect(article).toContain('一か八か、Fire TVに切り替えます');
   });
 
   it('全画像を軽量WebPに再符号化し、元のEXIF・XMP等を含まない。寸法も一致する', () => {

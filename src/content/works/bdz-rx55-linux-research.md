@@ -40,9 +40,37 @@ photos:
     height: 839
     alt: 基板間を接続する2つの多ピンコネクターと大型ICの拡大写真。
     caption: 03 基板間の接続部。受信部の再利用を考え、コネクターや基板の表記を記録しました。電気仕様は未確認です。
+  - src: /works/rx55/chip-markings.webp
+    width: 897
+    height: 1040
+    alt: ソニーCXD4702AGB、Realtek RTL8110SCL、ソニーCXD9957GFなどの型番が見える基板の拡大写真。
+    caption: 04 型番の読み取り。大きなソニー製ICと、LAN端子付近のRealtek製ICを確認しました。
+  - src: /works/rx55/flash-candidate.webp
+    width: 890
+    height: 815
+    alt: 基板上のIC601と、接着剤に一部覆われたMacronix製ICの部分的な刻印。
+    caption: 05 不揮発性メモリの候補IC601。型番は一部しか読めず、内容・容量・起動時の役割は未確認です。
 sourcePublic: false
 sourceNote: 調査記録は非公開で管理しています。
 ---
+
+## 基板のチップを調べる
+
+実機の刻印を拡大して読み取り、部品メーカーの公開資料と照合しました。刻印で確認できた型番、部品一般の用途、RX55での実際の役割は別のものとして整理しています。
+
+| 部品・刻印 | 調査結果 |
+| --- | --- |
+| SONY CXD4702AGB | **型番確認・機能推定。** 大型ICで、主制御SoCの候補。CPUのアーキテクチャ、起動処理の担当は未確認。 |
+| Realtek RTL8110SCL | **型番確認・系統照合。** LAN端子の近くに実装されており、Ethernetコントローラーと判断。[RealtekのRTL8110SC系公開資料](https://www.realtek.com/Download/List?cate_id=583&menu_id=297)も参照。実機Linuxからの利用は未検証。 |
+| Silicon Image SiI9134CTU | **型番・部品用途確認。** HDMI端子付近の送信IC。[メーカーのデータシート（PDF）](https://datasheet.ersaelectronics.com/static/datasheets/lattice-semiconductor/lattice-semiconductor-sii9134ctu.pdf)でHDMI送信機能を確認。 |
+| Analog Devices ADSP-21367 | **型番・部品用途確認。** [SHARCシリーズの音声処理向けDSP](https://www.analog.com/jp/products/adsp-21367.html)。RX55での具体的な処理分担は未確認。 |
+| SONY CXD9957GF | **型番確認・役割不明。** 映像関連ICの可能性を考えたが、機能を確定できる資料は未確認。 |
+| ELPIDA（IC202・IC204） | **DDR2 SDRAM候補。** 刻印はEDE11…AEBG系に見えるが不鮮明。[ELPIDAの同系統データシート](https://www.alldatasheet.com/html-pdf/308542/ELPIDA/EDE1116AEBG-8E-F/225/1/EDE1116AEBG-8E-F.html)では1Gbit/個。2個が同容量なら合計256MiBと推定できるが、正確な型番と実際に認識される容量は未確認。 |
+| Macronix（IC601） | **刻印の一部…0CTTI-70G・NORフラッシュ候補。** [メーカーのパラレルNOR製品資料](https://www.mxic.com.tw/en-us/products/NOR-Flash/Parallel-NOR-Flash/Pages/default.aspx)を参考にしたが、接着剤で隠れた型番全体、容量、保存内容、起動時の役割は未確認。 |
+| IC1902・IC402・IC404 | **周辺部品の観察。** IC1902はLAN用設定メモリ候補、IC402はクロック関連候補、IC404は未実装と見られる。型番や役割は確定していない。 |
+| 受信基板 SUT-TJ201Z | **表記確認。** 部品番号8-597-704-02、基板番号1-881-338-21、コネクターCN8001を記録。基板裏に2系統のCLK・DATA・SYNC・VALIDとI2Cの表記を確認したが、実際の信号形式・電気仕様・独立したチューナー制御は未検証。 |
+
+HDDの外にも不揮発性メモリの候補があったため、起動に必要な情報が本体側で管理されている可能性を考えました。ただし、IC601にどんな情報が入っているかを読み出して確認したわけではありません。写真と型番だけで、OSの保存場所やチューナーの制御方法を断定しないことが今回の大切な判断材料でした。
 
 ## 一か八か、Fire TVに切り替えます
 
