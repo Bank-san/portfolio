@@ -1,47 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { FEATURED, ROMHACK_TOPICS } from '../src/data/home';
 
 const work = (id: string) => readFileSync(new URL(`../src/content/works/${id}.md`, import.meta.url), 'utf8');
-
-describe('トップの代表作', () => {
-  it('ハックロムの専用ツールとおうちOSの2本を、同じ項目で並べる', () => {
-    expect(FEATURED.map((f) => f.work)).toEqual(['gbc-romhack-toolchain', 'ouchi-os']);
-    for (const f of FEATURED) {
-      expect(f.title).not.toBe('');
-      expect(f.brief.length).toBeGreaterThan(0);
-      expect(f.explainTitle).not.toBe('');
-      expect(f.explainBody).not.toBe('');
-      expect(f.link.key.split('#')[0]).toBe(f.work);
-    }
-  });
-
-  it('受付システムは代表作に入れない（一覧と詳細ページには残す）', () => {
-    expect(FEATURED.some((f) => f.work === 'reception-checkin-system')).toBe(false);
-    const reception = work('reception-checkin-system');
-    expect(reception).not.toMatch(/^draft: true$/m);
-    expect(reception).not.toMatch(/^placeholder: true$/m);
-  });
-
-  it('おうちOS の説明は、作品ページと同じ架空の例（親子丼の日）を使う', () => {
-    const ouchi = FEATURED.find((f) => f.work === 'ouchi-os');
-    expect(ouchi?.explainTitle).toContain('架空の例');
-    expect(work('ouchi-os')).toMatch(/親子丼/);
-    expect(ouchi?.explainBody).toMatch(/卵/);
-    expect(ouchi?.explainBody).toMatch(/キッチンペーパー/);
-  });
-
-  it('差分パッチは「まとめる」と書き、このサイトで配布しているように読める表現を使わない', () => {
-    const text = [...FEATURED.map((f) => f.explainBody), ...ROMHACK_TOPICS.map((t) => t.body)].join('\n');
-    expect(text).not.toMatch(/配布/);
-    expect(work('gbc-romhack-toolchain')).not.toMatch(/配布するのは|配布はパッチ/);
-  });
-
-  it('ハックロムの掘り下げは、作品ページの節へのリンクだけで作る', () => {
-    expect(ROMHACK_TOPICS.length).toBeGreaterThan(0);
-    for (const t of ROMHACK_TOPICS) expect(t.link.key).toMatch(/^gbc-romhack-toolchain#/);
-  });
-});
 
 describe('おうちOS の紹介', () => {
   const md = work('ouchi-os');

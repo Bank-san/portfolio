@@ -4,6 +4,8 @@ import ThemeToggle from './ThemeToggle.astro';
 import { NAV, SITE } from '../site';
 import { stripBase, withBase } from '../lib/url';
 
+interface Props { home?: boolean; }
+const { home = false } = Astro.props;
 const current = stripBase(Astro.url.pathname);
 const isCurrent = (href: string) => {
   const target = stripBase(withBase(href));
@@ -12,20 +14,20 @@ const isCurrent = (href: string) => {
 
 // 幅の狭い画面でも導線を残し、入りきらない項目はメニューへ。
 const inline = NAV.filter((n) => n.place === 'main' || n.place === 'wide');
-const more = NAV.filter((n) => n.place === 'more' || n.place === 'wide' || n.href === '/capabilities/');
+const more = home ? NAV.filter((n) => n.href !== '/') : NAV.filter((n) => n.place === 'more' || n.place === 'wide' || n.href === '/capabilities/');
 const currentInMore = NAV.find((n) => n.place === 'more' && isCurrent(n.href));
 ---
 
 <header class="site-header" data-site-header>
   <div class="container header-inner">
     <a class="brand" href={withBase('/')} aria-label={`${SITE.name} ポートフォリオ トップへ`}>
-      <BrandLogo alt="" class="brand-logo-header" />
-      <span class="brand-sub" aria-hidden="true">/ portfolio</span>
+      {home ? <img class="home-croc" src={withBase('/brand/bank-san-croc-home.svg')} alt="" width="88" height="50" /> : <BrandLogo alt="" class="brand-logo-header" />}
+      <span class="brand-sub" aria-hidden="true">{home ? 'PORTFOLIO' : '/ portfolio'}</span>
     </a>
     <nav class="site-nav" aria-label="メインメニュー">
       <ul class="nav-inline">
         {
-          inline.map((item) => (
+          (home ? NAV.filter((n) => n.href === '/contact/') : inline).map((item) => (
             <li class:list={{ 'nav-wide': item.place === 'wide' }}>
               <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                 {item.short}
@@ -34,6 +36,7 @@ const currentInMore = NAV.find((n) => n.place === 'more' && isCurrent(n.href));
           ))
         }
       </ul>
+      {home && <div class="header-tools"><ThemeToggle /></div>}
       <details class="nav-more" data-nav-more>
         <summary class:list={{ 'is-current': Boolean(currentInMore) }} aria-label="メニューを開く" aria-controls="nav-more-panel">
           <span class="visually-hidden">メニュー</span>
@@ -44,7 +47,7 @@ const currentInMore = NAV.find((n) => n.place === 'more' && isCurrent(n.href));
           <ul>
             {
               more.map((item) => (
-                <li class:list={{ 'nav-narrow': item.place === 'wide', 'nav-compact': item.href === '/capabilities/' }}>
+                <li class:list={{ 'nav-narrow': !home && item.place === 'wide', 'nav-compact': !home && item.href === '/capabilities/' }}>
                   <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                     {item.short}
                   </a>
@@ -55,9 +58,9 @@ const currentInMore = NAV.find((n) => n.place === 'more' && isCurrent(n.href));
         </div>
       </details>
     </nav>
-    <div class="header-tools">
+    {!home && <div class="header-tools">
       <ThemeToggle />
-    </div>
+    </div>}
   </div>
 </header>
 
